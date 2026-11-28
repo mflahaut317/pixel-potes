@@ -289,8 +289,8 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
     Ok(())
 }
 
-/// Coupe la fenêtre de chargement anticipée de NeoForge (config/fml.toml) : FancyMenu plante quand
-/// NeoForge lui passe la main (« this.gui is null » au redimensionnement).
+/// Garde la fenêtre de chargement anticipée de NeoForge (config/fml.toml) : les versions 2.0.5 et 2.0.6 l'avaient
+/// coupée à cause d'un plantage FancyMenu, maintenant corrigé par le mod Pixel Potes (1.3.3).
 fn sans_fenetre_de_chargement(c: &Chemins) {
     let dossier = c.jeu_dir().join("config");
     let chemin = dossier.join("fml.toml");
@@ -301,14 +301,14 @@ fn sans_fenetre_de_chargement(c: &Chemins) {
         .map(|l| {
             if l.trim_start().starts_with("earlyWindowControl") {
                 trouve = true;
-                "earlyWindowControl = false".to_string()
+                "earlyWindowControl = true".to_string()
             } else {
                 l.to_string()
             }
         })
         .collect();
     if !trouve {
-        lignes.insert(0, "earlyWindowControl = false".to_string());
+        lignes.insert(0, "earlyWindowControl = true".to_string());
     }
     let _ = fs::create_dir_all(&dossier);
     let _ = fs::write(&chemin, lignes.join("\n") + "\n");
