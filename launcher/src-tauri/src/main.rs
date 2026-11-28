@@ -112,17 +112,21 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
             Ok(installation::Issue::Lance(pid)) => {
                 // Le launcher se cache, masque les fenêtres d'attente de Prism, puis se ferme quand le jeu est ouvert
                 let app3 = app2.clone();
+                // La surveillance démarre tout de suite (les fenêtres de Prism apparaissent vite)
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_millis(1500));
-                    if let Some(f) = app3.get_webview_window("main") {
-                        let _ = f.hide();
-                    }
                     let debut = std::time::Instant::now();
+                    let mut cache = false;
                     while debut.elapsed().as_secs() < 180 {
                         if fenetres::surveiller(pid) {
                             break;
                         }
-                        std::thread::sleep(std::time::Duration::from_millis(150));
+                        if !cache && debut.elapsed().as_millis() > 1500 {
+                            cache = true;
+                            if let Some(f) = app3.get_webview_window("main") {
+                                let _ = f.hide();
+                            }
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(40));
                     }
                     app3.exit(0);
                 });
