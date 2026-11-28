@@ -66,5 +66,5 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git pull --rebase origin main
           '{"version": "${{ steps.version.outputs.version }}"}' | Out-File -Encoding ascii site/version.json
-          git add site/version.json
+          git add -f site/version.json
           git diff --cached --quiet || (git commit -m "Launcher ${{ steps.version.outputs.version }} : version.json [skip ci]" && git push origin HEAD:main)
