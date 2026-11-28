@@ -18,13 +18,12 @@ $('fermer').addEventListener('click', () => fenetre.close());
 
 // ---------- Navigation entre les pages ----------
 function allerA(page) {
-  document.querySelectorAll('.icone').forEach((b) => b.classList.toggle('actif', b.dataset.page === page));
+  document.querySelectorAll('.cote [data-page]').forEach((b) => b.classList.toggle('actif', b.dataset.page === page));
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('actif', p.id === 'page-' + page));
   if (page === 'parametres') chargerSources();
+  if (page === 'profil') majPageProfil();
 }
-document.querySelectorAll('.icone[data-page]').forEach((b) => b.addEventListener('click', () => allerA(b.dataset.page)));
-$('regler').addEventListener('click', () => allerA('parametres'));
-$('nav-profil').addEventListener('click', () => allerA('accueil'));
+document.querySelectorAll('.cote [data-page]').forEach((b) => b.addEventListener('click', () => allerA(b.dataset.page)));
 $('dossier-cote').addEventListener('click', () => invoke('ouvrir_dossier').catch(() => { }));
 $('site').addEventListener('click', () => invoke('ouvrir_lien', { url: SITE }).catch(() => { }));
 
@@ -33,14 +32,38 @@ async function majProfil() {
   let p = null;
   try { p = await invoke('profil'); } catch (e) { }
   if (p && p.nom) {
+    const id = encodeURIComponent(p.uuid || p.nom);
     $('profil-nom').textContent = p.nom;
     $('profil').hidden = false;
-    $('tete').src = `https://mc-heads.net/avatar/${encodeURIComponent(p.uuid || p.nom)}/60`;
+    $('tete').src = `https://mc-heads.net/avatar/${id}/60`;
+    $('info-pseudo').textContent = p.nom;
+    $('skin').src = `https://mc-heads.net/body/${id}/220`;
+    $('skin').hidden = false;
   } else {
     $('profil').hidden = true;
     $('tete').src = 'logo.png';
+    $('info-pseudo').textContent = 'Pas encore connecté';
+    $('skin').hidden = true;
   }
 }
+
+// ---------- Page profil ----------
+function duree(s) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
+}
+async function majPageProfil() {
+  majProfil();
+  let s = {};
+  try { s = (await invoke('statistiques')) || {}; } catch (e) { }
+  const jour = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('info-arrivee').textContent = s.premier_ms ? jour(s.premier_ms) : '–';
+  $('info-temps').textContent = duree(s.temps_s || 0);
+  $('info-parties').textContent = s.parties || 0;
+  $('info-derniere').textContent = s.derniere_ms ? jour(s.derniere_ms) : 'Jamais';
+}
+$('changer-skin').addEventListener('click', () =>
+  invoke('ouvrir_lien', { url: 'https://www.minecraft.net/fr-fr/msaprofile/mygames/editskin' }).catch(() => { }));
 
 // ---------- État du serveur (toutes les 20 s) ----------
 async function majServeur() {
@@ -207,6 +230,32 @@ function sauverAffichage() {
 })();
 ['mode', 'largeur', 'hauteur'].forEach((id) => $(id).addEventListener('change', sauverAffichage));
 
+// ---------- Réglages rapides (bouton RÉGLER) ----------
+function afficherRamRapide() {
+  const go = $('ram-rapide').value / 1024;
+  $('ram-rapide-valeur').textContent = (Number.isInteger(go) ? go : go.toFixed(1).replace('.', ',')) + ' Go'
+    + (go > 6 ? ' · trop de mémoire peut faire saccader le jeu' : '');
+}
+$('ram-rapide').addEventListener('input', afficherRamRapide);
+$('regler').addEventListener('click', async () => {
+  const r = await lireReglages();
+  $('ram-rapide').max = $('ram').max;
+  $('ram-rapide').value = $('ram').value;
+  $('rapide-plein').checked = $('mode').value === 'plein_ecran';
+  $('rapide-auto').checked = r.auto !== false;
+  afficherRamRapide();
+  $('fenetre-rapide').hidden = false;
+});
+$('appliquer-rapide').addEventListener('click', async () => {
+  $('ram').value = $('ram-rapide').value;
+  afficherRam();
+  if ($('rapide-plein').checked) $('mode').value = 'plein_ecran';
+  else if ($('mode').value === 'plein_ecran') $('mode').value = 'fenetre';
+  $('taille').style.display = $('mode').value === 'fenetre' ? '' : 'none';
+  await sauverReglages({ ram: parseInt($('ram').value, 10), affichage: lireAffichage(), auto: $('rapide-auto').checked });
+  $('fenetre-rapide').hidden = true;
+});
+
 // ---------- Import des réglages d'un autre Minecraft ----------
 let sourcesChargees = false;
 async function chargerSources() {
@@ -301,7 +350,8 @@ $('jouer').addEventListener('click', async () => {
   progression('Préparation…', 0);
   try {
     await sauverReglages({ ram: parseInt($('ram').value, 10), affichage: lireAffichage() });
-    const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage() });
+    const r = await lireReglages();
+    const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage(), auto: r.auto !== false });
     if (issue === 'connexion') {
       $('progression').hidden = true;
       message('Première fois : dans la fenêtre Prism, clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism, puis reclique sur JOUER.');

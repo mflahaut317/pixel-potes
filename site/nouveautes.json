@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-28",
+    "titre": "Launcher : ton profil",
+    "mods": [
+      "Launcher 1.8"
+    ],
+    "details": [
+      "Nouvelle page Profil (clique sur ta tête à gauche) : ton pseudo, ton skin en grand et tes statistiques (temps de jeu, parties).",
+      "Le bouton RÉGLER ouvre des réglages rapides : mémoire, plein écran, connexion automatique au serveur.",
+      "Connexion automatique désactivée : le jeu s'ouvre sur le menu principal."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "titre": "Nouveau look pour le launcher",
     "mods": [
       "Launcher 1.7"

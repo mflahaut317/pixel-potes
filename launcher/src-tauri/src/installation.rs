@@ -567,7 +567,7 @@ pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, eta
     etape("Lancement du jeu…", 1.0);
     let prism = Command::new(c.prism_exe())
         .current_dir(c.prism_dir())
-        .args(["--launch", INSTANCE, "--server", serveur])
+        .args(if serveur.is_empty() { vec!["--launch", INSTANCE] } else { vec!["--launch", INSTANCE, "--server", serveur] })
         .spawn()
         .map_err(|e| erreur("Prism ne démarre pas", e))?;
     Ok(Issue::Lance(prism.id()))

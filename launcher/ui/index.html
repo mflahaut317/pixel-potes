@@ -16,7 +16,7 @@
   <nav class="cote">
     <img class="cote-logo" src="logo.png" alt="Pixel Potes">
     <div class="cote-milieu">
-      <button class="rond" id="nav-profil" title="Mon compte"><img id="tete" alt=""></button>
+      <button class="rond icone-profil" id="nav-profil" data-page="profil" title="Mon profil"><img id="tete" alt=""></button>
       <div class="groupe-icones">
         <button class="icone actif" data-page="accueil" title="Accueil">
           <svg viewBox="0 0 24 24"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -95,6 +95,39 @@
       </div>
     </section>
 
+    <!-- ========== Profil ========== -->
+    <section class="page" id="page-profil">
+      <h2 class="titre-page">MON PROFIL</h2>
+      <div class="grille-profil">
+        <div class="colonne">
+          <div class="carte">
+            <h3 class="titre-carte">TON COMPTE</h3>
+            <p class="aide">Ton compte Minecraft sur ce PC</p>
+            <dl class="infos">
+              <dt>Pseudo</dt><dd id="info-pseudo">–</dd>
+              <dt>Compte</dt><dd>Microsoft</dd>
+              <dt>Arrivé le</dt><dd id="info-arrivee">–</dd>
+            </dl>
+          </div>
+          <div class="carte">
+            <h3 class="titre-carte">STATISTIQUES</h3>
+            <p class="aide">Comptées par le launcher sur ce PC</p>
+            <dl class="infos">
+              <dt>Temps de jeu</dt><dd id="info-temps">–</dd>
+              <dt>Parties</dt><dd id="info-parties">–</dd>
+              <dt>Dernière partie</dt><dd id="info-derniere">–</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="carte carte-skin">
+          <h3 class="titre-carte">TON SKIN</h3>
+          <p class="aide">Change-le sur minecraft.net : il s'applique au prochain lancement.</p>
+          <img id="skin" alt="">
+          <button class="pilule contour" id="changer-skin">Changer de skin</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ========== Nouveautés ========== -->
     <section class="page" id="page-nouveautes">
       <h2 class="titre-page">NOUVEAUTÉS</h2>
@@ -151,6 +184,22 @@
   <div class="fenetre">
     <div class="fenetre-titre"><h2>Liste des mods</h2><button class="fermer-x" data-fermer="fenetre-mods">✕</button></div>
     <div class="liste-mods" id="mods"></div>
+  </div>
+</div>
+
+<!-- Réglages rapides (bouton RÉGLER) -->
+<div class="voile" id="fenetre-rapide" hidden>
+  <div class="fenetre petite-fenetre">
+    <div class="fenetre-titre"><h2>Réglages de la survie</h2><button class="fermer-x" data-fermer="fenetre-rapide">✕</button></div>
+    <p class="etiquette">Mémoire du jeu :</p>
+    <input type="range" id="ram-rapide" min="2048" max="8192" step="512" value="4096">
+    <p class="aide" id="ram-rapide-valeur">4 Go</p>
+    <label class="interrupteur"><input type="checkbox" id="rapide-plein"><span></span>Plein écran</label>
+    <label class="interrupteur"><input type="checkbox" id="rapide-auto" checked><span></span>Connexion automatique au serveur</label>
+    <div class="fenetre-actions">
+      <button class="texte-bouton" data-fermer="fenetre-rapide">ANNULER</button>
+      <button class="texte-bouton accent" id="appliquer-rapide">APPLIQUER</button>
+    </div>
   </div>
 </div>
 

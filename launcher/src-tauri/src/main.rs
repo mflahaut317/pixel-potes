@@ -93,7 +93,7 @@ fn memoire_totale() -> u64 {
 
 /// JOUER : installe ce qui manque puis lance le jeu sur le serveur. Renvoie "lance" ou "connexion".
 #[tauri::command]
-async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage) -> Result<String, String> {
+async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage, auto: Option<bool>) -> Result<String, String> {
     let racine = racine(&app)?;
     let app2 = app.clone();
     let chemins_racine = racine.clone();
@@ -107,8 +107,13 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                 let _ = app2.emit("progression", Progression { texte: texte.to_string(), pourcent });
             }
         };
-        etape("Recherche du chemin le plus rapide vers le serveur…", 0.0);
-        let serveur = adresse_de_jeu();
+        // « Connexion auto » désactivée : le jeu s'ouvre sur le menu principal
+        let serveur = if auto.unwrap_or(true) {
+            etape("Recherche du chemin le plus rapide vers le serveur…", 0.0);
+            adresse_de_jeu()
+        } else {
+            String::new()
+        };
         let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
         match resultat {
             Ok(installation::Issue::Lance(pid)) => {
@@ -138,11 +143,13 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                     }
                     // Le launcher reste caché pendant la partie, puis regarde si le jeu a planté
                     if ouvert {
+                        let debut_partie = std::time::Instant::now();
                         let mut absent = 0;
                         while absent < 8 {
                             absent = if fenetres::jeu_ouvert() { 0 } else { absent + 1 };
                             std::thread::sleep(std::time::Duration::from_millis(500));
                         }
+                        noter_partie(&racine_jeu, debut_partie.elapsed().as_secs());
                     }
                     let c = installation::Chemins { racine: racine_jeu };
                     if let Some(p) = installation::dernier_plantage(&c, lancement_ms) {
@@ -164,6 +171,34 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
     })
     .await
     .map_err(|e| format!("Erreur interne : {e}"))?
+}
+
+/// Statistiques gardées sur le PC : premier lancement, nombre de parties, temps de jeu.
+fn lire_stats(r: &std::path::Path) -> serde_json::Value {
+    std::fs::read_to_string(r.join("stats.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_else(|| serde_json::json!({ "premier_ms": installation::maintenant_ms() as u64, "parties": 0, "temps_s": 0 }))
+}
+
+fn noter_partie(r: &std::path::Path, duree_s: u64) {
+    let mut s = lire_stats(r);
+    s["parties"] = (s["parties"].as_u64().unwrap_or(0) + 1).into();
+    s["temps_s"] = (s["temps_s"].as_u64().unwrap_or(0) + duree_s).into();
+    s["derniere_ms"] = (installation::maintenant_ms() as u64).into();
+    let _ = std::fs::write(r.join("stats.json"), s.to_string());
+}
+
+#[tauri::command]
+fn statistiques(app: tauri::AppHandle) -> serde_json::Value {
+    let Ok(r) = racine(&app) else { return serde_json::json!({}) };
+    let s = lire_stats(&r);
+    // premier passage : on note la date d'arrivée
+    if !r.join("stats.json").exists() {
+        let _ = std::fs::create_dir_all(&r);
+        let _ = std::fs::write(r.join("stats.json"), s.to_string());
+    }
+    s
 }
 
 fn racine(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
@@ -254,7 +289,7 @@ fn profil(app: tauri::AppHandle) -> Option<installation::Profil> {
 /// Ouvre une page web dans le navigateur (seulement nos propres adresses).
 #[tauri::command]
 fn ouvrir_lien(url: String) -> Result<(), String> {
-    if !url.starts_with("https://mflahaut317.github.io/") {
+    if !url.starts_with("https://mflahaut317.github.io/") && !url.starts_with("https://www.minecraft.net/") {
         return Err("Adresse refusée".into());
     }
     std::process::Command::new("explorer").arg(url).spawn().map_err(|e| e.to_string())?;
@@ -304,7 +339,7 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
 fn main() {
     discord::demarrer();
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports, profil, ouvrir_lien])
+        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports, profil, ouvrir_lien, statistiques])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer Pixel Potes");
 }

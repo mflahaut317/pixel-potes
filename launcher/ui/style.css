@@ -62,6 +62,7 @@ svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 .icone svg { width: 20px; height: 20px; }
 .icone:hover { color: #fff; }
 .icone.actif { color: var(--vert); }
+.icone-profil.actif { box-shadow: 0 0 0 2px var(--vert); }
 
 /* ---------- Zone principale ---------- */
 main { flex: 1; display: flex; flex-direction: column; padding: 24px 40px 26px 56px; min-width: 0; position: relative; }
@@ -171,3 +172,31 @@ input[type=number] { width: 80px; }
 ::-webkit-scrollbar-thumb { background: rgba(91, 209, 107, 0.35); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(91, 209, 107, 0.6); }
 ::-webkit-scrollbar-button { display: none; height: 0; }
+
+/* ---------- Profil ---------- */
+.grille-profil { display: grid; grid-template-columns: 1fr 300px; gap: 14px; align-items: start; overflow: auto; }
+.colonne { display: flex; flex-direction: column; gap: 14px; }
+.titre-carte { font-size: 13px !important; font-weight: 800 !important; letter-spacing: 0.8px; margin-bottom: 2px !important; }
+.infos { display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; margin-top: 12px; font-size: 13px; }
+.infos dt { color: var(--doux); }
+.infos dd { font-weight: 700; }
+.carte-skin { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.carte-skin .aide { margin-bottom: 14px; }
+#skin { height: 220px; image-rendering: pixelated; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.5)); margin-bottom: 18px; }
+.pilule.contour { background: transparent; border: 1px solid rgba(255,255,255,0.15); padding: 9px 16px; font-size: 12px; color: #c7c8ca; }
+.pilule.contour:hover { border-color: var(--vert); color: #fff; background: transparent; }
+
+/* ---------- Réglages rapides ---------- */
+.voile { backdrop-filter: blur(6px); }
+.petite-fenetre { width: 480px; }
+.etiquette { font-size: 13px; font-weight: 600; margin: 8px 0 10px; }
+.interrupteur { display: flex; align-items: center; gap: 12px; font-size: 13px; margin-top: 12px; cursor: pointer; }
+.interrupteur input { display: none; }
+.interrupteur span { width: 34px; height: 18px; border-radius: 99px; background: rgba(255,255,255,0.12); position: relative; transition: background 0.15s; flex-shrink: 0; }
+.interrupteur span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.interrupteur input:checked + span { background: var(--vert); }
+.interrupteur input:checked + span::after { transform: translateX(16px); }
+.fenetre-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 26px; }
+.texte-bouton { background: none; border: none; cursor: pointer; font-weight: 800; font-size: 13px; letter-spacing: 0.6px; padding: 8px 12px; border-radius: 8px; color: #c7c8ca; }
+.texte-bouton:hover { background: rgba(255,255,255,0.06); }
+.texte-bouton.accent { color: var(--vert); }
