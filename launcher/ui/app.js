@@ -395,7 +395,11 @@ function boutonJouer(actif, texte) {
   $('jouer-texte').textContent = texte;
 }
 
-$('jouer').addEventListener('click', async () => {
+$('jouer').addEventListener('click', () => lancerJeu(false));
+$('rejoindre-evenement').addEventListener('click', () => { allerA('accueil'); lancerJeu(true); });
+
+// evenement = vrai : le jeu se connecte au serveur et envoie « /event rejoindre » dès l'arrivée
+async function lancerJeu(evenement) {
   const minimum = await versionMinimale();
   let actuelle = '';
   try { actuelle = await window.__TAURI__.app.getVersion(); } catch (e) { }
@@ -411,7 +415,7 @@ $('jouer').addEventListener('click', async () => {
   try {
     await sauverReglages({ ram: parseInt($('ram').value, 10), affichage: lireAffichage() });
     const r = await lireReglages();
-    const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage(), auto: r.auto !== false });
+    const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage(), auto: r.auto !== false, evenement });
     if (issue === 'connexion') {
       $('progression').hidden = true;
       message('Première fois : dans la fenêtre Prism, clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism, puis reclique sur JOUER.');
@@ -426,7 +430,7 @@ $('jouer').addEventListener('click', async () => {
     message('⚠ ' + err);
   }
   setTimeout(() => { boutonJouer(true, 'Jouer'); majProfil(); }, 5000);
-});
+}
 
 // ---------- Mise à jour du launcher ----------
 function plusRecente(a, b) {
@@ -633,9 +637,12 @@ function compteARebours() {
   const puce = $('puce-evenement');
   const pastille = $('pastille-evenement');
   pastille.hidden = !p;
-  if (!p) { puce.hidden = true; return; }
+  if (!p) { puce.hidden = true; $('rejoindre-evenement').hidden = true; return; }
   const ms = new Date(p.date).getTime() - Date.now();
   pastille.classList.toggle('en-cours', ms <= 0);
+  // Bouton « Rejoindre l'événement » : de 30 min avant jusqu'à la fin
+  $('rejoindre-evenement').hidden = ms > 30 * 60 * 1000;
+  $('rejoindre-evenement').disabled = $('jouer').disabled;
   pastille.title = p.titre;
   if (ms <= 0) {
     $('compte').innerHTML = '<div><b>EN COURS</b><small>REJOINS-NOUS !</small></div>';

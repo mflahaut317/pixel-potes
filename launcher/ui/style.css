@@ -289,3 +289,11 @@ input[type=number] { width: 84px; }
 .pastille-rouge[hidden] { display: none; }
 .pastille-rouge.en-cours { animation: pulse-rouge 1.4s ease-in-out infinite; }
 @keyframes pulse-rouge { 50% { transform: scale(1.35); } }
+
+/* Bouton « Rejoindre l'événement » à côté du compte à rebours */
+.ligne-compte { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.bouton-rejoindre { height: 52px; padding: 0 26px; border-radius: 14px; font-weight: 800; font-size: 15px; color: #0b0e13;
+  background: linear-gradient(180deg, #ff7a7a, #e84d4d); box-shadow: 0 0 22px rgba(255, 92, 92, 0.45); cursor: pointer; border: 0;
+  transition: transform 0.12s, filter 0.12s; }
+.bouton-rejoindre:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.bouton-rejoindre:disabled { filter: grayscale(0.6) brightness(0.7); cursor: default; transform: none; }

@@ -631,7 +631,7 @@ fn compte_connecte(c: &Chemins) -> bool {
         .unwrap_or(false)
 }
 
-pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, etape: &mut dyn FnMut(&str, f32)) -> Result<Issue, String> {
+pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, evenement: bool, etape: &mut dyn FnMut(&str, f32)) -> Result<Issue, String> {
     installer_java(c, etape)?;
     installer_prism(c, etape)?;
     preparer_instance(c, ram_mo, affichage, etape)?;
@@ -648,7 +648,9 @@ pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, eta
     // Connexion automatique désactivée : le jeu ne se ferme pas quand on quitte le serveur (lu par le mod Pixel Potes)
     let config = c.jeu_dir().join("config");
     let _ = fs::create_dir_all(&config);
-    let _ = fs::write(config.join("pixelpotes.properties"), format!("fermer_en_quittant_le_serveur={}\n", !serveur.is_empty()));
+    // rejoindre_evenement : le mod Événements envoie « /event rejoindre » dès l'arrivée sur le serveur
+    let _ = fs::write(config.join("pixelpotes.properties"),
+        format!("fermer_en_quittant_le_serveur={}\nrejoindre_evenement={}\n", !serveur.is_empty(), evenement));
     etape("Lancement du jeu…", 1.0);
     let prism = Command::new(c.prism_exe())
         .current_dir(c.prism_dir())

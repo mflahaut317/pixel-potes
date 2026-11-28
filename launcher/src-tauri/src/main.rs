@@ -93,7 +93,7 @@ fn memoire_totale() -> u64 {
 
 /// JOUER : installe ce qui manque puis lance le jeu sur le serveur. Renvoie "lance" ou "connexion".
 #[tauri::command]
-async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage, auto: Option<bool>) -> Result<String, String> {
+async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage, auto: Option<bool>, evenement: Option<bool>) -> Result<String, String> {
     let racine = racine(&app)?;
     let app2 = app.clone();
     let chemins_racine = racine.clone();
@@ -108,13 +108,15 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
             }
         };
         // « Connexion auto » désactivée : le jeu s'ouvre sur le menu principal
-        let serveur = if auto.unwrap_or(true) {
+        let evenement = evenement.unwrap_or(false);
+        // Rejoindre l'événement : connexion au serveur obligatoire, même si la connexion auto est coupée
+        let serveur = if auto.unwrap_or(true) || evenement {
             etape("Recherche du chemin le plus rapide vers le serveur…", 0.0);
             adresse_de_jeu()
         } else {
             String::new()
         };
-        let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
+        let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, evenement, &mut etape);
         match resultat {
             Ok(installation::Issue::Lance(pid)) => {
                 // En jeu : le statut Discord du launcher s'efface, le mod Pixel Potes prend le relais
