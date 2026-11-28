@@ -107,7 +107,7 @@ $('jouer').addEventListener('click', async () => {
         'Première fois : dans la fenêtre Prism, clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism, puis reclique sur JOUER.';
       $('barre').style.width = '100%';
     } else {
-      $('progression-texte').textContent = 'Le jeu démarre, les mods se mettent à jour… Bon jeu !';
+      $('progression-texte').textContent = 'Le jeu démarre… Bon jeu ! (le launcher va se fermer)';
       $('barre').style.width = '100%';
     }
   } catch (err) {

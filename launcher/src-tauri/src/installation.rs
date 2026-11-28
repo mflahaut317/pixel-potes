@@ -258,16 +258,65 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, etape: &mut dyn FnMut(&str, f32))
             .map_err(|e| erreur("Écriture impossible", e))?;
     }
 
-    // Réglages de l'instance, réécrits à chaque lancement (mémoire choisie, Java, synchronisation des mods)
+    // Réglages de l'instance, réécrits à chaque lancement (mémoire choisie, Java).
+    // Les mods sont synchronisés par le launcher lui-même juste avant (fenêtre packwiz cachée).
     let java = c.javaw().to_string_lossy().replace('\\', "/");
     let min = 1024.min(ram_mo);
     let cfg = format!(
         "[General]\nConfigVersion=1.2\nInstanceType=OneSix\nname={NOM_INSTANCE}\niconKey=default\n\
          OverrideJavaLocation=true\nJavaPath={java}\nAutomaticJava=false\n\
          OverrideMemory=true\nMinMemAlloc={min}\nMaxMemAlloc={ram_mo}\n\
-         OverrideCommands=true\nPreLaunchCommand=\"\\\"$INST_JAVA\\\" -jar packwiz-installer-bootstrap.jar {PACK}\"\n"
+         OverrideCommands=false\n"
     );
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
+    Ok(())
+}
+
+/// Met les mods à jour avec packwiz, sans fenêtre, en montrant l'avancement dans le launcher.
+fn synchroniser_mods(c: &Chemins, etape: &mut dyn FnMut(&str, f32)) -> Result<(), String> {
+    use std::io::BufRead;
+    use std::process::Stdio;
+    etape("Mise à jour des mods…", 0.0);
+    let java = c.java_dir().join("bin").join("java.exe");
+    let mut commande = Command::new(&java);
+    commande
+        .current_dir(c.jeu_dir())
+        .args(["-jar", "packwiz-installer-bootstrap.jar", "-g", "-s", "client", PACK])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        commande.creation_flags(0x0800_0000); // CREATE_NO_WINDOW : pas de fenêtre noire
+    }
+    let mut processus = commande.spawn().map_err(|e| erreur("Mise à jour des mods impossible", e))?;
+    let sortie = processus.stdout.take();
+    let mut journal = Vec::new();
+    if let Some(sortie) = sortie {
+        for ligne in std::io::BufReader::new(sortie).lines().map_while(Result::ok) {
+            // packwiz écrit des lignes du genre « (12/40) Downloaded … »
+            if let Some((fait, total)) = ligne
+                .split_once('(')
+                .and_then(|(_, r)| r.split_once(')'))
+                .and_then(|(n, _)| n.split_once('/'))
+                .and_then(|(a, b)| Some((a.trim().parse::<f32>().ok()?, b.trim().parse::<f32>().ok()?)))
+            {
+                if total > 0.0 {
+                    etape("Mise à jour des mods…", (fait / total).min(1.0));
+                }
+            }
+            journal.push(ligne);
+            if journal.len() > 40 {
+                journal.remove(0);
+            }
+        }
+    }
+    let statut = processus.wait().map_err(|e| erreur("Mise à jour des mods impossible", e))?;
+    if !statut.success() {
+        let fin = journal.last().cloned().unwrap_or_default();
+        return Err(format!("La mise à jour des mods a échoué. {fin}"));
+    }
+    etape("Mods à jour", 1.0);
     Ok(())
 }
 
@@ -284,6 +333,7 @@ pub fn jouer(c: &Chemins, ram_mo: u32, serveur: &str, etape: &mut dyn FnMut(&str
     installer_java(c, etape)?;
     installer_prism(c, etape)?;
     preparer_instance(c, ram_mo, etape)?;
+    synchroniser_mods(c, etape)?;
     if !compte_connecte(c) {
         etape("Connexion à ton compte Microsoft…", 1.0);
         Command::new(c.prism_exe())

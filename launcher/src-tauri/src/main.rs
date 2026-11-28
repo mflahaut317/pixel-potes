@@ -50,10 +50,20 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32) -> Result<String, String> {
             }
         };
         let serveur = format!("{HOTE}:{PORT}");
-        installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &serveur, &mut etape).map(|issue| match issue {
-            installation::Issue::Lance => "lance".to_string(),
-            installation::Issue::Connexion => "connexion".to_string(),
-        })
+        let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &serveur, &mut etape);
+        match resultat {
+            Ok(installation::Issue::Lance) => {
+                // Le jeu démarre : le launcher se ferme tout seul quelques secondes après
+                let app3 = app2.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    app3.exit(0);
+                });
+                Ok("lance".to_string())
+            }
+            Ok(installation::Issue::Connexion) => Ok("connexion".to_string()),
+            Err(e) => Err(e),
+        }
     })
     .await
     .map_err(|e| format!("Erreur interne : {e}"))?
