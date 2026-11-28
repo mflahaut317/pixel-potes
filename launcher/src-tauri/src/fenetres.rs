@@ -35,6 +35,11 @@ mod imp {
         liste
     }
 
+    /// La fenêtre du jeu est-elle ouverte ?
+    pub fn jeu_ouvert() -> bool {
+        fenetres().iter().any(|f| f.titre.starts_with("Minecraft") && !f.titre.to_lowercase().contains("prism launcher"))
+    }
+
     /// Cache les fenêtres « Please wait… » de Prism. Renvoie vrai si la fenêtre du jeu est apparue.
     pub fn surveiller(_pid_prism: u32) -> bool {
         let mut jeu = false;
@@ -56,9 +61,12 @@ mod imp {
 
 #[cfg(not(windows))]
 mod imp {
+    pub fn jeu_ouvert() -> bool {
+        false
+    }
     pub fn surveiller(_pid_prism: u32) -> bool {
         true
     }
 }
 
-pub use imp::surveiller;
+pub use imp::{jeu_ouvert, surveiller};

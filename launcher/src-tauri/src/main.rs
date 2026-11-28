@@ -95,6 +95,7 @@ fn memoire_totale() -> u64 {
 async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage) -> Result<String, String> {
     let racine = racine(&app)?;
     let app2 = app.clone();
+    let chemins_racine = racine.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let chemins = installation::Chemins { racine };
         let mut dernier = std::time::Instant::now() - std::time::Duration::from_secs(1);
@@ -113,11 +114,15 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                 // Le launcher se cache, masque les fenêtres d'attente de Prism, puis se ferme quand le jeu est ouvert
                 let app3 = app2.clone();
                 // La surveillance démarre tout de suite (les fenêtres de Prism apparaissent vite)
+                let racine_jeu = chemins_racine.clone();
                 std::thread::spawn(move || {
                     let debut = std::time::Instant::now();
+                    let lancement_ms = installation::maintenant_ms();
                     let mut cache = false;
+                    let mut ouvert = false;
                     while debut.elapsed().as_secs() < 180 {
                         if fenetres::surveiller(pid) {
+                            ouvert = true;
                             break;
                         }
                         if !cache && debut.elapsed().as_millis() > 1500 {
@@ -127,6 +132,23 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                             }
                         }
                         std::thread::sleep(std::time::Duration::from_millis(40));
+                    }
+                    // Le launcher reste caché pendant la partie, puis regarde si le jeu a planté
+                    if ouvert {
+                        let mut absent = 0;
+                        while absent < 8 {
+                            absent = if fenetres::jeu_ouvert() { 0 } else { absent + 1 };
+                            std::thread::sleep(std::time::Duration::from_millis(500));
+                        }
+                    }
+                    let c = installation::Chemins { racine: racine_jeu };
+                    if let Some(p) = installation::dernier_plantage(&c, lancement_ms) {
+                        let _ = app3.emit("plantage", p);
+                        if let Some(f) = app3.get_webview_window("main") {
+                            let _ = f.show();
+                            let _ = f.set_focus();
+                        }
+                        return;
                     }
                     app3.exit(0);
                 });
@@ -163,6 +185,37 @@ fn sauver_reglages(app: tauri::AppHandle, reglages: serde_json::Value) -> Result
     std::fs::create_dir_all(&r).map_err(|e| e.to_string())?;
     std::fs::write(r.join("reglages.json"), serde_json::to_string_pretty(&reglages).unwrap_or_default())
         .map_err(|e| e.to_string())
+}
+
+/// Bouton « Réparer » : réinstalle les mods et les fichiers du jeu, en gardant réglages et cartes.
+#[tauri::command]
+async fn reparer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage) -> Result<(), String> {
+    let chemins = installation::Chemins { racine: racine(&app)? };
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut etape = |texte: &str, pourcent: f32| {
+            let _ = app2.emit("progression", Progression { texte: texte.to_string(), pourcent });
+        };
+        installation::reparer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &mut etape)
+    })
+    .await
+    .map_err(|e| format!("Erreur interne : {e}"))?
+}
+
+/// Plantage survenu depuis la date donnée (en ms), pour le montrer au démarrage du launcher.
+#[tauri::command]
+fn dernier_plantage(app: tauri::AppHandle, depuis_ms: f64) -> Option<installation::Plantage> {
+    let chemins = installation::Chemins { racine: racine(&app).ok()? };
+    installation::dernier_plantage(&chemins, depuis_ms as u128)
+}
+
+#[tauri::command]
+fn ouvrir_rapports(app: tauri::AppHandle) -> Result<(), String> {
+    let chemins = installation::Chemins { racine: racine(&app)? };
+    let dossier = chemins.jeu_dir().join("crash-reports");
+    std::fs::create_dir_all(&dossier).map_err(|e| e.to_string())?;
+    std::process::Command::new("explorer").arg(dossier).spawn().map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 /// Réglages d'autres Minecraft installés sur le PC (pour les importer).
@@ -229,7 +282,7 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages])
+        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer Pixel Potes");
 }

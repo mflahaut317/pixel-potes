@@ -557,3 +557,72 @@ pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, eta
         .map_err(|e| erreur("Prism ne démarre pas", e))?;
     Ok(Issue::Lance(prism.id()))
 }
+
+/// Réparer : on efface ce qui peut être abîmé (mods, mémoire de packwiz, versions du jeu) et on réinstalle.
+/// Les réglages, captures, cartes et points de passage sont gardés.
+pub fn reparer(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mut dyn FnMut(&str, f32)) -> Result<(), String> {
+    etape("Nettoyage de l'installation…", 0.0);
+    let _ = fs::remove_file(c.jeu_dir().join("packwiz.json"));
+    let _ = fs::remove_dir_all(c.jeu_dir().join("mods"));
+    let _ = fs::remove_file(c.instance_dir().join("mmc-pack.json"));
+    let _ = fs::remove_file(c.jeu_dir().join("packwiz-installer.jar"));
+    let _ = fs::remove_file(c.jeu_dir().join("packwiz-installer-bootstrap.jar"));
+    // Java abîmé ? on le réinstalle s'il ne démarre pas
+    let java_ok = Command::new(c.java_dir().join("bin").join("java.exe"))
+        .arg("-version")
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+    if !java_ok {
+        let _ = fs::remove_dir_all(c.java_dir());
+    }
+    installer_java(c, etape)?;
+    installer_prism(c, etape)?;
+    preparer_instance(c, ram_mo, affichage, etape)?;
+    synchroniser_mods(c, etape)?;
+    unifier_cartes(c);
+    etape("Réparation terminée", 1.0);
+    Ok(())
+}
+
+/// Dernier rapport de plantage du jeu plus récent que `depuis_ms` (date en millisecondes).
+#[derive(serde::Serialize)]
+pub struct Plantage {
+    pub fichier: String,
+    pub date_ms: u128,
+    pub texte: String,
+}
+
+pub fn dernier_plantage(c: &Chemins, depuis_ms: u128) -> Option<Plantage> {
+    let dossier = c.jeu_dir().join("crash-reports");
+    let mut meilleur: Option<(u128, PathBuf)> = None;
+    for e in fs::read_dir(&dossier).ok()?.flatten() {
+        let chemin = e.path();
+        if chemin.extension().map(|x| x != "txt").unwrap_or(true) {
+            continue;
+        }
+        let date = e
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        if date > depuis_ms && meilleur.as_ref().map(|(d, _)| date > *d).unwrap_or(true) {
+            meilleur = Some((date, chemin));
+        }
+    }
+    let (date_ms, chemin) = meilleur?;
+    let mut texte = fs::read_to_string(&chemin).unwrap_or_default();
+    if texte.len() > 200_000 {
+        texte.truncate(200_000);
+    }
+    Some(Plantage { fichier: chemin.to_string_lossy().into(), date_ms, texte })
+}
+
+pub fn maintenant_ms() -> u128 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0)
+}

@@ -106,7 +106,32 @@
       <button class="secondaire" id="dossier">Ouvrir le dossier (captures, packs…)</button>
     </div>
 
+    <h3>Un souci ?</h3>
+    <p class="aide">Le jeu ne se lance plus, un mod manque ou plante ? « Réparer » réinstalle les mods et les fichiers du jeu. Tes réglages, captures, cartes et points de passage sont gardés.</p>
+    <div class="ligne">
+      <button class="secondaire" id="reparer">🔧 Réparer l'installation</button>
+      <button class="secondaire" id="voir-plantage">Dernier plantage</button>
+    </div>
+    <div class="aide" id="reparer-resultat"></div>
+
     <div class="version" id="version"></div>
+  </div>
+</div>
+<div class="voile" id="plantage" hidden>
+  <div class="fenetre">
+    <div class="fenetre-titre">
+      <h2>💥 Le jeu a planté</h2>
+      <button class="fermer" id="fermer-plantage">✕</button>
+    </div>
+    <p class="aide" id="plantage-date"></p>
+    <p class="aide">Copie le rapport et envoie-le à Maxence (Discord, message…) : il dit exactement ce qui s'est passé.</p>
+    <pre class="rapport" id="plantage-extrait"></pre>
+    <div class="ligne">
+      <button class="secondaire" id="copier-plantage">📋 Copier le rapport</button>
+      <button class="secondaire" id="ouvrir-rapports">Ouvrir le dossier des rapports</button>
+      <button class="secondaire" id="reparer-plantage">🔧 Réparer</button>
+    </div>
+    <div class="aide" id="plantage-resultat"></div>
   </div>
 </div>
 <script src="app.js"></script>

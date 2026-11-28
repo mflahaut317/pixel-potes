@@ -312,3 +312,66 @@ $('maj').addEventListener('click', async () => {
     $('maj').textContent = 'Réessayer';
   }
 });
+
+// ---------- Réparer ----------
+let reparationEnCours = false;
+async function lancerReparation(sortie) {
+  if (reparationEnCours) return;
+  reparationEnCours = true;
+  $('jouer').disabled = true;
+  sortie.textContent = 'Réparation en cours… (ça peut prendre quelques minutes)';
+  try {
+    await invoke('reparer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage() });
+    sortie.textContent = '✔ Réparation terminée : tu peux relancer le jeu.';
+  } catch (e) {
+    sortie.textContent = '⚠ ' + e;
+  }
+  reparationEnCours = false;
+  $('jouer').disabled = false;
+}
+$('reparer').addEventListener('click', () => lancerReparation($('reparer-resultat')));
+
+// ---------- Plantages ----------
+let plantageActuel = null;
+function montrerPlantage(p) {
+  plantageActuel = p;
+  $('plantage-date').textContent = 'Plantage du ' + new Date(p.date_ms).toLocaleString('fr-FR');
+  // le début du rapport, où se trouve la cause
+  $('plantage-extrait').textContent = p.texte.split('\n').slice(0, 60).join('\n');
+  $('plantage-resultat').textContent = '';
+  $('reglages').hidden = true;
+  $('plantage').hidden = false;
+}
+async function fermerPlantage() {
+  $('plantage').hidden = true;
+  if (plantageActuel) await sauverReglages({ vu_plantage: plantageActuel.date_ms });
+}
+listen('plantage', (ev) => {
+  $('progression').hidden = true;
+  montrerPlantage(ev.payload);
+});
+$('fermer-plantage').addEventListener('click', fermerPlantage);
+$('copier-plantage').addEventListener('click', async () => {
+  if (!plantageActuel) return;
+  try {
+    await navigator.clipboard.writeText(plantageActuel.texte);
+    $('plantage-resultat').textContent = '✔ Rapport copié : colle-le dans un message à Maxence (Ctrl+V).';
+  } catch (e) {
+    $('plantage-resultat').textContent = 'Copie impossible : ouvre le dossier des rapports et envoie le fichier.';
+  }
+});
+$('ouvrir-rapports').addEventListener('click', () => invoke('ouvrir_rapports').catch(() => { }));
+$('reparer-plantage').addEventListener('click', () => lancerReparation($('plantage-resultat')));
+$('voir-plantage').addEventListener('click', async () => {
+  const p = await invoke('dernier_plantage', { depuisMs: 0 }).catch(() => null);
+  if (p) montrerPlantage(p);
+  else $('reparer-resultat').textContent = 'Aucun plantage enregistré. 👍';
+});
+
+// Au démarrage : un plantage pas encore vu ?
+(async () => {
+  const r = await lireReglages();
+  const p = await invoke('dernier_plantage', { depuisMs: r.vu_plantage || 0 }).catch(() => null);
+  if (p && r.vu_plantage !== undefined) montrerPlantage(p);
+  else if (p) await sauverReglages({ vu_plantage: p.date_ms }); // premier lancement : on ne ressort pas les vieux plantages
+})();

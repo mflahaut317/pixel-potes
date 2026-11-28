@@ -170,3 +170,8 @@ header { position: relative; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(91, 209, 107, 0.6); }
 ::-webkit-scrollbar-button { display: none; height: 0; }
 * { scrollbar-width: thin; scrollbar-color: rgba(91, 209, 107, 0.35) transparent; }
+.rapport {
+  margin: 10px 0 14px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  background: #0b0e0c; border: 1px solid var(--bord); border-radius: 8px; padding: 10px; font: 11px Consolas, monospace; color: #c9d3cb;
+  user-select: text;
+}
