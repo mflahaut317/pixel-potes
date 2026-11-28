@@ -51,7 +51,7 @@ function element(tag, classe, texte) {
 async function majNouveautes() {
   const liste = $('nouveautes');
   try {
-    const r = await fetch('https://mflahaut317.github.io/pixel-potes/nouveautes.json', { cache: 'no-store' });
+    const r = await fetch('https://raw.githubusercontent.com/mflahaut317/pixel-potes/main/site/nouveautes.json', { cache: 'no-store' });
     if (!r.ok) throw new Error('absent');
     const entrees = await r.json();
     liste.innerHTML = '';
@@ -208,6 +208,7 @@ $('jouer').addEventListener('click', async () => {
 majServeur();
 setInterval(majServeur, 20000);
 majNouveautes();
+setInterval(majNouveautes, 5 * 60 * 1000); // nouveautés rafraîchies toutes les 5 minutes
 initRam();
 
 // ---------- Paramètres ----------
