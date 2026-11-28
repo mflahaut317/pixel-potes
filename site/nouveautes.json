@@ -10,7 +10,8 @@
       "Ton compte en haut à droite : pseudo, tête, temps de jeu, changer de skin.",
       "Les paramètres s'ouvrent dans un panneau à droite (bouton ⚙).",
       "Menu latéral simplifié : Accueil, Nouveautés, Événements, et le dossier du jeu en bas."
-    ]
+    ],
+    "image": "illustrations/launcher-2.png"
   },
   {
     "date": "2026-11-28",
@@ -24,7 +25,8 @@
       "Premier jeu : le cache-cache (un coup de poing sur un caché = trouvé, les cachés brillent la dernière minute).",
       "Page Événements dans le launcher, avec le compte à rebours de la prochaine soirée.",
       "Le launcher a maintenant le nouveau logo penché comme icône."
-    ]
+    ],
+    "image": "illustrations/evenements.png"
   },
   {
     "date": "2026-11-28",
@@ -36,7 +38,8 @@
       "Nouvelle page Profil (clique sur ta tête à gauche) : ton pseudo, ton skin en grand et tes statistiques (temps de jeu, parties).",
       "Le bouton RÉGLER ouvre des réglages rapides : mémoire, plein écran, connexion automatique au serveur.",
       "Connexion automatique désactivée : le jeu s'ouvre sur le menu principal."
-    ]
+    ],
+    "image": "illustrations/profil.png"
   },
   {
     "date": "2026-11-28",
@@ -50,7 +53,8 @@
       "Pages séparées pour l'accueil, les nouveautés et les paramètres.",
       "Bouton « Liste des mods » pour voir tout ce qu'il y a dans le pack.",
       "La progression du lancement s'affiche dans une pastille en haut."
-    ]
+    ],
+    "image": "illustrations/nouveau-look.png"
   },
   {
     "date": "2026-11-28",
@@ -63,7 +67,8 @@
       "Si le jeu plante, le launcher s'ouvre avec le rapport, à copier et envoyer à Maxence.",
       "Les petites fenêtres de chargement de Prism sont cachées.",
       "Ta carte Xaero et tes points de passage restent les mêmes, que tu joues à la maison ou à distance."
-    ]
+    ],
+    "image": "illustrations/reparation.png"
   },
   {
     "date": "2026-11-28",
@@ -79,7 +84,8 @@
       "Tes réglages (mémoire, affichage) sont gardés d'une fois sur l'autre.",
       "Mise à jour du launcher en un clic, avec barre de progression ; il redémarre tout seul.",
       "Conseil mémoire : 4 à 6 Go, un avertissement s'affiche au-delà."
-    ]
+    ],
+    "image": "illustrations/connexion.png"
   },
   {
     "date": "2026-11-28",
@@ -93,7 +99,8 @@
       "Les mods se mettent à jour tout seuls à chaque lancement, shaders compris.",
       "Quand tu te déconnectes du serveur, le jeu se ferme proprement.",
       "Page de téléchargement : mflahaut317.github.io/pixel-potes"
-    ]
+    ],
+    "image": "illustrations/launcher.png"
   },
   {
     "date": "2026-11-26",
@@ -106,7 +113,8 @@
       "Ta webcam s'affiche sur la tête de ton perso, à 25 images par seconde.",
       "Option « au-dessus » : la caméra des autres dans un rond au-dessus de leur pseudo, visible de loin.",
       "Marche aussi avec ton téléphone comme webcam (DroidCam, Iriun…)."
-    ]
+    ],
+    "image": "illustrations/visage.png"
   },
   {
     "date": "2026-11-24",
@@ -118,7 +126,8 @@
       "À droite de la barre d'objets : ton outil et ton armure avec leurs utilisations restantes.",
       "Le nombre restant s'affiche sur les cases des outils abîmés.",
       "Alerte sonore quand un objet équipé passe sous 10 %, puis sous 3 %."
-    ]
+    ],
+    "image": "illustrations/durabilite.png"
   },
   {
     "date": "2026-11-24",
@@ -130,7 +139,8 @@
       "Touche J (ou bouton « Journal » dans l'inventaire) : le journal des moments marquants.",
       "Exploits, boss vaincus, morts mémorables et chantiers terminés sont notés tout seuls.",
       "Ajoute tes captures d'écran aux souvenirs (F2 puis « Dernière capture »)."
-    ]
+    ],
+    "image": "illustrations/souvenirs.png"
   },
   {
     "date": "2026-11-24",
@@ -146,7 +156,8 @@
       "Le fantôme est fait de vrais blocs miniatures (compatible shaders), avec le nom du bloc à poser sous le viseur.",
       "Partage le fantôme avec ton groupe : tout le monde le voit au même endroit.",
       "Tutoriel illustré au premier lancement, touche H pour ouvrir Chantier."
-    ]
+    ],
+    "image": "illustrations/chantier-2.png"
   },
   {
     "date": "2026-11-23",
@@ -159,6 +170,7 @@
       "Choisis les coffres qui comptent (clic droit) : leur contenu et vos inventaires sont additionnés.",
       "Onglet « À récolter » : les matières premières à trouver, calculées avec les recettes du jeu.",
       "Le chantier se termine tout seul à 100 %."
-    ]
+    ],
+    "image": "illustrations/chantier.png"
   }
 ]
