@@ -95,10 +95,10 @@ async function historiquePack(liste) {
 // ---------- Mémoire ----------
 function afficherRam() {
   const go = $('ram').value / 1024;
-  $('conseil').textContent = go > 8
+  $('conseil').textContent = go > 6
     ? 'Trop de mémoire peut provoquer des saccades : 4 à 6 Go suffisent'
     : '4 à 6 Go conseillés avec les shaders';
-  $('conseil').style.color = go > 8 ? '#f2c94c' : '';
+  $('conseil').style.color = go > 6 ? '#f2c94c' : '';
   $('ram-valeur').textContent = (Number.isInteger(go) ? go : go.toFixed(1).replace('.', ',')) + ' Go';
 }
 async function initRam() {
@@ -235,8 +235,11 @@ async function verifierMiseAJour() {
   try { actuelle = await window.__TAURI__.app.getVersion(); } catch (e) { return; }
   $('version').textContent = 'Pixel Potes ' + actuelle;
   try {
-    const r = await fetch('https://mflahaut317.github.io/pixel-potes/version.json', { cache: 'no-store' });
-    const { version } = await r.json();
+    // Directement la publication GitHub (pas de cache) : la version est écrite dans sa description
+    const r = await fetch('https://api.github.com/repos/mflahaut317/pixel-potes/releases/tags/launcher', { cache: 'no-store' });
+    const publication = await r.json();
+    const trouve = (publication.body || '').match(/version\s*:\s*([\d.]+)/i);
+    const version = trouve ? trouve[1] : '';
     if (version && plusRecente(version, actuelle)) {
       $('banniere-texte').textContent = `La version ${version} du launcher est disponible (tu as la ${actuelle}).`;
       $('banniere').hidden = false;
@@ -244,7 +247,7 @@ async function verifierMiseAJour() {
   } catch (e) { /* pas d'Internet : on réessaiera plus tard */ }
 }
 verifierMiseAJour();
-setInterval(verifierMiseAJour, 10 * 60 * 1000); // et toutes les 10 minutes
+setInterval(verifierMiseAJour, 2 * 60 * 1000); // et toutes les 2 minutes
 
 $('maj').addEventListener('click', async () => {
   miseAJourEnCours = true;

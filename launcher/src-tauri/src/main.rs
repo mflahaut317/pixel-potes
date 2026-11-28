@@ -94,15 +94,13 @@ fn ouvrir_dossier(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-const SITE: &str = "https://mflahaut317.github.io/pixel-potes";
-
 /// Mise à jour du launcher : télécharge le nouvel installateur, le lance (mode rapide) et ferme le launcher.
 #[tauri::command]
 async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
     let app2 = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let fichier = std::env::temp_dir().join("PixelPotes-Setup.exe");
-        let reponse = ureq::get(&format!("{SITE}/PixelPotes-Setup.exe"))
+        let reponse = ureq::get("https://github.com/mflahaut317/pixel-potes/releases/download/launcher/PixelPotes-Setup.exe")
             .call()
             .map_err(|e| format!("Téléchargement impossible : {e}"))?;
         let total: f32 = reponse.header("Content-Length").and_then(|v| v.parse().ok()).unwrap_or(0.0);
