@@ -285,6 +285,12 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
     regler_option(c, "fullscreen", if affichage.mode == "plein_ecran" { "true" } else { "false" })?;
     ecran_de_chargement(c);
     serveur_dans_la_liste(c);
+    // Touche de l'écran Événement : les anciennes (O, G) entrent en conflit avec le jeu, on passe sur F7.
+    // Une touche choisie à la main par le joueur est gardée.
+    let options = fs::read_to_string(c.jeu_dir().join("options.txt")).unwrap_or_default();
+    if options.lines().any(|l| l == "key_key.evenements.menu:key.keyboard.o" || l == "key_key.evenements.menu:key.keyboard.g") {
+        regler_option(c, "key_key.evenements.menu", "key.keyboard.f7")?;
+    }
     // Fond sombre derrière le logo Pixel Potes de l'écran de chargement (au lieu du rouge Mojang)
     regler_option(c, "darkMojangStudiosBackground", "true")?;
     Ok(())
