@@ -265,7 +265,7 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, etape: &mut dyn FnMut(&str, f32))
         "[General]\nConfigVersion=1.2\nInstanceType=OneSix\nname={NOM_INSTANCE}\niconKey=default\n\
          OverrideJavaLocation=true\nJavaPath={java}\nAutomaticJava=false\n\
          OverrideMemory=true\nMinMemAlloc={min}\nMaxMemAlloc={ram_mo}\n\
-         OverrideCommands=true\nPreLaunchCommand=\"$INST_JAVA\" -jar packwiz-installer-bootstrap.jar {PACK}\n"
+         OverrideCommands=true\nPreLaunchCommand=\"\\\"$INST_JAVA\\\" -jar packwiz-installer-bootstrap.jar {PACK}\"\n"
     );
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
     Ok(())
