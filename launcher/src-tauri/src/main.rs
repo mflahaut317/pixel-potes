@@ -122,6 +122,8 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
             }
         }
         drop(sortie);
+        let _ = app2.emit("progression", Progression { texte: "Installation…".into(), pourcent: 1.0 });
+        std::thread::sleep(std::time::Duration::from_millis(800));
         // /P : installation rapide sans questions ; /R : relance le launcher à la fin
         std::process::Command::new(&fichier)
             .args(["/P", "/R"])

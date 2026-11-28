@@ -124,3 +124,7 @@ header { position: relative; }
 .fenetre input[type=number] { width: 84px; }
 .aide { font-size: 12px; color: var(--doux); margin: 4px 0 8px; }
 .version { margin-top: 22px; font-size: 11px; color: var(--doux); text-align: right; }
+.banniere[hidden] { display: none; }
+.banniere .barre-maj { flex: 1; max-width: 260px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.banniere .barre-maj[hidden] { display: none; }
+.banniere .barre-maj div { height: 100%; width: 0; background: #56a0ff; transition: width 0.2s; }

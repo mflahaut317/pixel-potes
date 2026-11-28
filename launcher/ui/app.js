@@ -89,10 +89,21 @@ $('ram').addEventListener('input', () => {
 });
 
 // ---------- JOUER ----------
+let miseAJourEnCours = false;
 listen('progression', (ev) => {
+  const pourcent = Math.round(ev.payload.pourcent * 100);
+  if (miseAJourEnCours) {
+    // Mise à jour du launcher : la progression s'affiche dans le bandeau
+    $('barre-maj').hidden = false;
+    $('barre-maj-remplie').style.width = pourcent + '%';
+    $('banniere-texte').textContent = pourcent >= 100
+      ? 'Installation… le launcher va redémarrer tout seul.'
+      : `Téléchargement de la mise à jour… ${pourcent} %`;
+    return;
+  }
   $('progression').hidden = false;
   $('progression-texte').textContent = ev.payload.texte;
-  $('barre').style.width = Math.round(ev.payload.pourcent * 100) + '%';
+  $('barre').style.width = pourcent + '%';
 });
 
 $('jouer').addEventListener('click', async () => {
@@ -203,13 +214,17 @@ function plusRecente(a, b) {
 })();
 
 $('maj').addEventListener('click', async () => {
-  $('maj').disabled = true;
-  $('maj').textContent = 'Téléchargement…';
+  miseAJourEnCours = true;
+  $('maj').hidden = true;
+  $('banniere-texte').textContent = 'Téléchargement de la mise à jour… 0 %';
+  $('barre-maj').hidden = false;
   try {
     await invoke('mettre_a_jour');
   } catch (e) {
+    miseAJourEnCours = false;
     $('banniere-texte').textContent = '⚠ ' + e;
-    $('maj').disabled = false;
+    $('barre-maj').hidden = true;
+    $('maj').hidden = false;
     $('maj').textContent = 'Réessayer';
   }
 });
