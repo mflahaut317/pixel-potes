@@ -134,8 +134,8 @@ h1 { font-size: 42px; font-weight: 800; margin: 14px 0 6px; display: flex; align
 
 .actions { display: flex; gap: 12px; margin-top: 20px; }
 .bouton-vert {
-  height: 54px; padding: 0 34px; display: flex; align-items: center; gap: 12px; border-radius: 18px;
-  font-weight: 800; font-size: 16px; color: #0b2410;
+  height: 64px; padding: 0 44px 0 16px; display: flex; align-items: center; gap: 14px; border-radius: 20px;
+  font-weight: 800; font-size: 20px; color: #0b2410;
   background: linear-gradient(180deg, var(--vert-clair), var(--vert));
   box-shadow: 0 0 30px rgba(91, 209, 107, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition: filter 0.15s, transform 0.08s;
@@ -143,9 +143,10 @@ h1 { font-size: 42px; font-weight: 800; margin: 14px 0 6px; display: flex; align
 .bouton-vert:hover { filter: brightness(1.07); }
 .bouton-vert:active { transform: translateY(1px); }
 .bouton-vert:disabled { filter: grayscale(0.6) brightness(0.8); cursor: default; }
-.bouton-vert.petit { height: auto; padding: 8px 16px; font-size: 12px; border-radius: 99px; box-shadow: none; }
-.triangle { font-size: 12px; }
-.bloc-info { height: 54px; padding: 0 18px; display: flex; align-items: center; gap: 10px; border-radius: 18px; }
+.bouton-vert.petit { height: auto; padding: 8px 16px; font-size: 12px; border-radius: 99px; box-shadow: none; gap: 8px; }
+.triangle { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(11, 36, 16, 0.16); padding-left: 2px; }
+.triangle svg { width: 20px; height: 20px; }
+.bloc-info { height: 64px; padding: 0 18px; display: flex; align-items: center; gap: 10px; border-radius: 18px; }
 .bloc-info b { font-size: 17px; font-weight: 800; }
 .bloc-info small { display: block; font-size: 9px; color: var(--doux); font-weight: 700; letter-spacing: 0.5px; }
 .bloc-info div b { font-size: 13px; }
