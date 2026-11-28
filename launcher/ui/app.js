@@ -443,16 +443,17 @@ function plusRecente(a, b) {
 // Dernière version publiée : la plus récente entre la publication GitHub (sa description) et le site.
 // Les deux peuvent avoir un peu de retard (cache, limite de requêtes de GitHub) : on garde la plus haute.
 async function derniereVersion() {
-  const lues = await Promise.all([
-    fetch('https://api.github.com/repos/mflahaut317/pixel-potes/releases/tags/launcher', { cache: 'no-store' })
+  // version.json est écrit par la compilation du launcher ; lu sans cache (paramètre unique).
+  // L'API GitHub (limitée à 60 demandes/heure pour toute la maison) seulement en dernier recours.
+  const lire = (url) => fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
+    .then((r) => r.json()).then((v) => v.version || '').catch(() => '');
+  const lues = await Promise.all([lire(SITE_BRUT + 'version.json'), lire(SITE + 'version.json')]);
+  if (!lues.some(Boolean)) {
+    lues.push(await fetch('https://api.github.com/repos/mflahaut317/pixel-potes/releases/tags/launcher', { cache: 'no-store' })
       .then((r) => r.json())
       .then((p) => ((p.body || '').match(/version\s*:\s*([\d.]+)/i) || [])[1] || '')
-      .catch(() => ''),
-    fetch(SITE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((v) => v.version || '')
-      .catch(() => ''),
-  ]);
+      .catch(() => ''));
+  }
   return lues.reduce((max, v) => (v && (!max || plusRecente(v, max)) ? v : max), '');
 }
 async function verifierMiseAJour() {
@@ -606,10 +607,10 @@ function dateLongue(iso) {
 }
 async function majEvenements() {
   try {
-    // L'API GitHub n'a pas le cache de 5 min de raw.githubusercontent : l'événement apparaît tout de suite
-    let r = await fetch('https://api.github.com/repos/mflahaut317/pixel-potes/contents/site/evenements.json?ref=main',
-      { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null);
-    if (!r || !r.ok) r = await fetch(SITE_BRUT + 'evenements.json', { cache: 'no-store' });
+    // Le site (GitHub Pages) avec un paramètre unique : pas de cache, et pas l'API GitHub (limitée à 60 demandes
+    // par heure pour toute la maison). Le dépôt brut en secours.
+    let r = await fetch(SITE + 'evenements.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+    if (!r || !r.ok) r = await fetch(SITE_BRUT + 'evenements.json?t=' + Date.now(), { cache: 'no-store' });
     evenements = (await r.json()).filter((e) => new Date(e.date).getTime() + (e.duree_h || 3) * 3600e3 > Date.now())
       .sort((x, y) => new Date(x.date) - new Date(y.date));
   } catch (e) { return; }
@@ -671,6 +672,6 @@ majNouveautes();
 setInterval(majNouveautes, 5 * 60 * 1000);
 initRam();
 verifierMiseAJour();
-setInterval(verifierMiseAJour, 2 * 60 * 1000);
+setInterval(verifierMiseAJour, 5 * 60 * 1000);
 appliquerTheme();
 setInterval(appliquerTheme, 5 * 60 * 1000);

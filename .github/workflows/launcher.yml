@@ -57,3 +57,14 @@ jobs:
           make_latest: false
           files: PixelPotes-Setup.exe
           overwrite_files: true
+
+      # Le launcher lit sa dernière version ici (sans passer par l'API GitHub, limitée par maison)
+      - name: Publier version.json
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git pull --rebase origin main
+          '{"version": "${{ steps.version.outputs.version }}"}' | Out-File -Encoding ascii site/version.json
+          git add site/version.json
+          git diff --cached --quiet || (git commit -m "Launcher ${{ steps.version.outputs.version }} : version.json [skip ci]" && git push origin HEAD:main)
