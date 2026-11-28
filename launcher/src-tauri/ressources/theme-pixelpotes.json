@@ -14,7 +14,26 @@
     },
     "decoration": {
       "fox": {
-        "visible": false
+        "type": "image",
+        "texture": {
+          "resource": "fox_running.png",
+          "scaling": {
+            "type": "stretch",
+            "width": 151,
+            "height": 128,
+            "linearScaling": false
+          },
+          "animation": {
+            "frameCount": 28
+          }
+        },
+        "visible": false,
+        "maintainAspectRatio": true,
+        "right": 10.0,
+        "bottom": "1.0rem",
+        "centerHorizontally": false,
+        "centerVertically": false,
+        "font": "default"
       },
       "pixelpotes": {
         "type": "image",
