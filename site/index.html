@@ -7,129 +7,301 @@
 <meta name="description" content="Télécharge le launcher Pixel Potes et rejoins la survie entre potes en un clic.">
 <link rel="icon" href="logo.png">
 <style>
-  :root { --vert:#5bd16b; --vert-fonce:#2f8a3c; --texte:#eef2ee; --doux:#9aa59c; --carte:rgba(18,22,19,.8); --bord:rgba(255,255,255,.08); }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body {
-    font-family:"Segoe UI",system-ui,sans-serif; color:var(--texte); min-height:100vh;
+  @font-face { font-family: "Montserrat"; src: url("polices/Montserrat.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  :root {
+    --vert: #5bd16b; --vert-clair: #8fe39a; --fond: #070a10;
+    --verre: rgba(26, 29, 42, .62); --bord: rgba(255, 255, 255, .07);
+    --texte: #fff; --doux: #8a8f9c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Montserrat", "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--fond); min-height: 100vh; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .fond { position: fixed; inset: 0; z-index: -1;
     background:
-      radial-gradient(ellipse at 20% 0%, rgba(91,209,107,.22), transparent 55%),
-      radial-gradient(ellipse at 100% 100%, rgba(80,140,255,.14), transparent 50%),
-      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0/24px 24px,
-      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0/24px 24px,
-      #0d110e;
-  }
-  main { max-width:920px; margin:0 auto; padding:56px 24px 32px; }
-  header { display:flex; align-items:center; gap:18px; }
-  header img { width:72px; height:72px; }
-  h1 { font-size:44px; font-weight:900; letter-spacing:5px; line-height:1; }
-  .sous-titre { color:var(--doux); margin-top:8px; letter-spacing:1px; }
-  .hero { margin-top:40px; display:flex; flex-wrap:wrap; align-items:center; gap:28px; }
-  .hero p { flex:1; min-width:260px; font-size:18px; line-height:1.55; color:#cfd8d1; }
+      radial-gradient(ellipse 55% 60% at 80% 18%, rgba(91, 209, 107, .28), transparent 60%),
+      radial-gradient(ellipse 40% 45% at 100% 75%, rgba(86, 160, 255, .22), transparent 60%),
+      radial-gradient(ellipse 30% 30% at 55% 0%, rgba(242, 201, 76, .14), transparent 60%),
+      linear-gradient(160deg, #0d1a22, var(--fond) 60%); }
+  .verre { background: var(--verre); border: 1px solid var(--bord); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  main { max-width: 1060px; margin: 0 auto; padding: 28px 24px 40px; }
+
+  /* Haut */
+  nav { display: flex; align-items: center; gap: 12px; }
+  nav .logo { height: 52px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+  nav .droite { margin-left: auto; display: flex; gap: 10px; }
+  .pilule { height: 42px; border-radius: 99px; display: flex; align-items: center; gap: 9px; padding: 0 16px; font-size: 13px; font-weight: 700; }
+  a.pilule:hover { background: rgba(40, 44, 60, .85); }
+  .point { width: 9px; height: 9px; border-radius: 50%; background: #666; flex-shrink: 0; }
+  .point.on { background: var(--vert); box-shadow: 0 0 10px var(--vert); }
+  .point.off { background: #ff5c5c; box-shadow: 0 0 10px #ff5c5c; }
+
+  /* Héros */
+  .heros { margin-top: 56px; max-width: 580px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: .5px; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, .12); color: #d9dce3; }
+  .tag.rouge { background: #ff6b6b; color: #fff; box-shadow: 0 0 16px rgba(255, 107, 107, .45); }
+  h1 { font-size: clamp(38px, 7vw, 60px); font-weight: 800; letter-spacing: -1px; margin: 18px 0 8px; display: flex; align-items: center; gap: 18px; }
+  .carres { width: 50px; height: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; transform: rotate(-8deg); flex-shrink: 0; }
+  .carres i { border-radius: 4px; }
+  .carres i:nth-child(1) { background: #5bd16b; } .carres i:nth-child(2) { background: #f2c94c; }
+  .carres i:nth-child(3) { background: #56a0ff; } .carres i:nth-child(4) { background: #ff6b6b; }
+  .sous-titre { color: var(--vert); font-weight: 700; font-size: 17px; }
+  .heros p { margin-top: 10px; font-size: 16px; line-height: 1.6; color: #c9ccd4; font-weight: 500; }
+  .actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
   .bouton {
-    display:inline-block; text-decoration:none; font:900 22px "Segoe UI",sans-serif; letter-spacing:3px;
-    color:#08200d; background:linear-gradient(180deg,#7ee88b,var(--vert)); border-radius:12px; padding:18px 42px;
-    box-shadow:0 6px 0 var(--vert-fonce), 0 10px 30px rgba(91,209,107,.35); transition:transform .08s, box-shadow .08s, filter .2s;
+    height: 60px; padding: 0 36px; display: inline-flex; align-items: center; gap: 12px; border-radius: 20px;
+    font-weight: 800; font-size: 17px; color: #0b2410;
+    background: linear-gradient(180deg, var(--vert-clair), var(--vert));
+    box-shadow: 0 0 34px rgba(91, 209, 107, .5), inset 0 1px 0 rgba(255, 255, 255, .5); transition: filter .15s, transform .08s;
   }
-  .bouton:hover { filter:brightness(1.07); }
-  .bouton:active { transform:translateY(4px); box-shadow:0 2px 0 var(--vert-fonce), 0 6px 20px rgba(91,209,107,.3); }
-  .mini { display:block; margin-top:10px; font-size:12px; color:var(--doux); text-align:center; }
-  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:20px 22px; }
-  .serveur { margin-top:36px; display:flex; flex-wrap:wrap; gap:16px 28px; align-items:center; }
-  .etat { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; }
-  .point { width:12px; height:12px; border-radius:50%; background:#666; }
-  .point.on { background:var(--vert); box-shadow:0 0 12px var(--vert); }
-  .point.off { background:#ff5c5c; }
-  .serveur .info { color:var(--doux); }
-  .noms { display:flex; flex-wrap:wrap; gap:6px; }
-  .noms span { background:rgba(91,209,107,.14); color:var(--vert); padding:4px 10px; border-radius:99px; font-size:13px; }
-  h2 { margin:44px 0 16px; font-size:14px; text-transform:uppercase; letter-spacing:2px; color:var(--doux); }
-  .etapes { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; }
-  .etape .num { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; font-weight:900; color:#08200d; margin-bottom:12px; }
-  .etape:nth-child(1) .num { background:var(--vert); }
-  .etape:nth-child(2) .num { background:#f2c94c; }
-  .etape:nth-child(3) .num { background:#56a0ff; }
-  .etape h3 { font-size:17px; margin-bottom:8px; }
-  .etape p { color:#c2ccc4; line-height:1.5; font-size:14px; }
-  .etape b { color:var(--texte); }
-  .faq p { color:#c2ccc4; line-height:1.55; margin-bottom:10px; font-size:14px; }
-  footer { margin-top:48px; text-align:center; font-size:11px; color:rgba(255,255,255,.3); line-height:1.6; }
+  .bouton:hover { filter: brightness(1.07); }
+  .bouton:active { transform: translateY(1px); }
+  .bouton svg { width: 20px; height: 20px; fill: currentColor; }
+  .bloc { height: 60px; padding: 0 20px; border-radius: 20px; display: flex; align-items: center; gap: 10px; }
+  .bloc b { font-size: 18px; }
+  .bloc small { display: block; font-size: 10px; color: var(--doux); font-weight: 700; letter-spacing: .5px; }
+  .bloc div b { font-size: 14px; }
+  .mini { margin-top: 12px; font-size: 12px; color: var(--doux); }
+  .joueurs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .joueurs span { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .joueurs img { width: 22px; height: 22px; border-radius: 6px; image-rendering: pixelated; }
+
+  /* Sections */
+  h2 { margin: 64px 0 16px; font-size: 26px; font-weight: 800; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h2 small { font-size: 13px; color: var(--doux); font-weight: 600; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .carte-image { height: 170px; border-radius: 20px; position: relative; overflow: hidden; border: 1px solid var(--bord); }
+  .carte-image .img { position: absolute; inset: 0; background-size: cover; background-position: center; image-rendering: pixelated; transition: transform .3s; }
+  .carte-image:hover .img { transform: scale(1.05); }
+  .carte-image .ombre { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 10, 16, .96) 12%, transparent 75%); }
+  .carte-image .contenu { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+  .carte-image b { font-size: 16px; line-height: 1.35; display: block; }
+  .carte-image .date { margin-top: 6px; font-size: 12px; color: var(--doux); font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .carte-image .date img { width: 16px; height: 16px; }
+  .plus { margin-top: 14px; text-align: center; }
+  .plus button { font-weight: 700; font-size: 13px; font-family: inherit; color: var(--doux); background: none; border: none; cursor: pointer; }
+  .plus button:hover { color: var(--vert); }
+
+  .carte { border-radius: 20px; padding: 22px 24px; }
+  .evenement { background: linear-gradient(135deg, rgba(255, 107, 107, .18), rgba(22, 25, 34, .75) 60%); border: 1px solid rgba(255, 107, 107, .3); }
+  .evenement h3 { font-size: 28px; font-weight: 800; margin: 12px 0 4px; }
+  .evenement p { color: #c9ccd4; font-size: 14px; }
+  .compte { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .compte div { background: rgba(0, 0, 0, .3); border-radius: 12px; padding: 8px 14px; text-align: center; min-width: 66px; }
+  .compte b { display: block; font-size: 24px; font-weight: 800; }
+  .compte small { font-size: 10px; color: var(--doux); font-weight: 700; letter-spacing: 1px; }
+
+  .etape .num { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #0b2410; margin-bottom: 14px; }
+  .etape:nth-child(1) .num { background: var(--vert); } .etape:nth-child(2) .num { background: #f2c94c; } .etape:nth-child(3) .num { background: #56a0ff; }
+  .etape h3 { font-size: 17px; margin-bottom: 8px; }
+  .etape p, .faq p { color: #c2c6cf; line-height: 1.6; font-size: 14px; }
+  .etape b, .faq b { color: #fff; }
+  .faq p + p { margin-top: 12px; }
+
+  footer { margin-top: 56px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  footer p { font-size: 11px; color: #5d6270; line-height: 1.6; flex: 1; min-width: 240px; }
+  .reseaux { display: flex; gap: 10px; }
+  .reseau { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); transition: transform .1s; }
+  .reseau:hover { transform: translateY(-2px); }
+  .reseau svg { width: 20px; height: 20px; fill: #fff; }
+  .reseau.discord { background: #5865f2; }
+  .reseau.haut { background: var(--vert); }
+  .reseau.haut svg { fill: #0b2410; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 600px) {
+    .heros { margin-top: 36px; }
+    .bouton { flex: 1; justify-content: center; }
+  }
 </style>
 </head>
 <body>
+<div class="fond"></div>
 <main>
-  <header>
-    <img src="logo.png" alt="">
-    <div>
-      <h1>PIXEL POTES</h1>
-      <div class="sous-titre">La survie entre potes</div>
+  <nav>
+    <img class="logo" src="logo.png" alt="Pixel Potes">
+    <div class="droite">
+      <span class="verre pilule"><span class="point" id="point"></span><span id="etat">…</span></span>
+      <a class="verre pilule" href="#installer">Installer</a>
     </div>
-  </header>
+  </nav>
 
-  <section class="hero">
+  <section class="heros">
+    <div class="tags"><span class="tag">SURVIE</span><span class="tag">MODDÉ</span><span class="tag">ENTRE POTES</span><span class="tag rouge" id="tag-evenement" hidden></span></div>
+    <h1><span class="carres"><i></i><i></i><i></i><i></i></span>Pixel Potes</h1>
+    <div class="sous-titre">La survie entre potes</div>
     <p>Un seul programme pour rejoindre le serveur : il installe tout, garde les mods à jour et te connecte directement à la survie. Tu n'as rien à régler.</p>
-    <div>
-      <a class="bouton" href="PixelPotes-Setup.exe" download>TÉLÉCHARGER</a>
-      <span class="mini">Windows 10 / 11 · 2 Mo</span>
+    <div class="actions">
+      <a class="bouton" href="PixelPotes-Setup.exe" download>
+        <svg viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM4 19h16v2H4z"/></svg>Télécharger
+      </a>
+      <span class="verre bloc" title="Joueurs connectés"><span class="point" id="point2"></span><b id="nb">–</b></span>
+      <span class="verre bloc"><div><small>LAUNCHER</small><b id="version">Windows 10 / 11</b></div></span>
+    </div>
+    <div class="mini">Windows 10 / 11 · environ 2 Mo · gratuit</div>
+    <div class="joueurs" id="joueurs"></div>
+  </section>
+
+  <section id="bloc-evenement" hidden>
+    <h2>Prochain événement</h2>
+    <div class="carte evenement">
+      <span class="tag rouge">ÉVÉNEMENT</span>
+      <h3 id="ev-titre"></h3>
+      <p id="ev-texte"></p>
+      <div class="compte" id="compte"></div>
     </div>
   </section>
 
-  <section class="carte serveur">
-    <div class="etat"><span class="point" id="point"></span><span id="etat">Serveur…</span></div>
-    <div class="info" id="info"></div>
-    <div class="noms" id="noms"></div>
+  <section>
+    <h2>Nouveautés <small>ce qui a changé sur le serveur</small></h2>
+    <div class="grille" id="nouveautes"></div>
+    <div class="plus"><button id="voir-plus" hidden>Voir plus ›</button></div>
   </section>
 
-  <h2>Installation en 3 étapes</h2>
-  <section class="etapes">
-    <div class="carte etape">
-      <div class="num">1</div>
-      <h3>Télécharge et installe</h3>
-      <p>Clique sur <b>Télécharger</b>, puis ouvre <b>PixelPotes-Setup.exe</b>. Si ton navigateur demande, choisis <b>Conserver</b>.</p>
-    </div>
-    <div class="carte etape">
-      <div class="num">2</div>
-      <h3>Passe l'avertissement Windows</h3>
-      <p>Windows affiche « Windows a protégé votre ordinateur » : clique sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>. C'est normal pour un programme fait maison.</p>
-    </div>
-    <div class="carte etape">
-      <div class="num">3</div>
-      <h3>Connecte ton compte</h3>
-      <p>Clique sur <b>JOUER</b>. La première fois, une fenêtre s'ouvre : <b>Comptes</b> → <b>Ajouter Microsoft</b>. Ferme-la, reclique sur JOUER : tu arrives sur le serveur.</p>
+  <section id="installer">
+    <h2>Installation en 3 étapes</h2>
+    <div class="grille">
+      <div class="verre carte etape">
+        <div class="num">1</div>
+        <h3>Télécharge et installe</h3>
+        <p>Clique sur <b>Télécharger</b>, puis ouvre <b>PixelPotes-Setup.exe</b>. Si ton navigateur demande, choisis <b>Conserver</b>.</p>
+      </div>
+      <div class="verre carte etape">
+        <div class="num">2</div>
+        <h3>Passe l'avertissement Windows</h3>
+        <p>Windows affiche « Windows a protégé votre ordinateur » : clique sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>. C'est normal pour un programme fait maison.</p>
+      </div>
+      <div class="verre carte etape">
+        <div class="num">3</div>
+        <h3>Connecte ton compte</h3>
+        <p>Clique sur <b>Jouer</b>. La première fois, une fenêtre s'ouvre : <b>Comptes</b> → <b>Ajouter Microsoft</b>. Ferme-la, reclique sur Jouer : tu arrives sur le serveur.</p>
+      </div>
     </div>
   </section>
 
-  <h2>Questions</h2>
-  <section class="carte faq">
-    <p><b>Il me faut Minecraft ?</b> Oui, un compte Minecraft Java Edition acheté (le même compte Microsoft que d'habitude).</p>
-    <p><b>Le premier lancement est long ?</b> Quelques minutes : le launcher télécharge Java, le jeu et les mods. Ensuite, c'est rapide.</p>
-    <p><b>Et les mises à jour ?</b> Automatiques : à chaque JOUER, les mods se mettent à jour tout seuls.</p>
+  <section>
+    <h2>Questions</h2>
+    <div class="verre carte faq">
+      <p><b>Il me faut Minecraft ?</b> Oui, un compte Minecraft Java Edition acheté (le même compte Microsoft que d'habitude).</p>
+      <p><b>Le premier lancement est long ?</b> Quelques minutes : le launcher télécharge Java, le jeu et les mods. Ensuite, c'est rapide.</p>
+      <p><b>Et les mises à jour ?</b> Automatiques : à chaque partie, les mods se mettent à jour tout seuls, et le launcher te prévient quand une nouvelle version sort.</p>
+      <p><b>Mes affaires pendant les événements ?</b> Elles sont mises à l'abri quand tu rejoins un événement, et rendues quand tu reviens en survie.</p>
+    </div>
   </section>
 
   <footer>
-    Pixel Potes utilise Prism Launcher (open source) pour lancer le jeu.<br>
-    Pas un produit officiel Minecraft. Non approuvé par Mojang ni Microsoft, et sans lien avec eux.
+    <p>© 2026 Pixel Potes — serveur entre potes. Pixel Potes utilise Prism Launcher (open source) pour lancer le jeu.<br>
+      Pas un produit officiel Minecraft. Non approuvé par Mojang ni Microsoft, et sans lien avec eux.</p>
+    <div class="reseaux">
+      <a class="reseau discord" id="discord" title="Discord" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15 15 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.3 1.3 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 10.8 0l.4.3-1.7.8 1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.5-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>
+      </a>
+      <a class="reseau haut" href="#" title="Revenir en haut">
+        <svg viewBox="0 0 24 24"><path d="M12 5 5 12l1.4 1.4 4.6-4.6V20h2V8.8l4.6 4.6L19 12z"/></svg>
+      </a>
+    </div>
   </footer>
 </main>
 <script>
-  // État du serveur via l'API publique mcsrvstat.us
+  const $ = (id) => document.getElementById(id);
+  const DEGRADES = ['linear-gradient(135deg,#5bd16b,#1d4a2a)', 'linear-gradient(135deg,#f2c94c,#5a3d1c)',
+                    'linear-gradient(135deg,#56a0ff,#1c2f5a)', 'linear-gradient(135deg,#ff6b6b,#4a1d2e)'];
+
+  // État du serveur (API publique mcsrvstat.us)
   fetch('https://api.mcsrvstat.us/3/dedication-rubbish.tun.ply.gg')
-    .then(r => r.json())
-    .then(d => {
+    .then((r) => r.json())
+    .then((d) => {
       const on = !!d.online;
-      document.getElementById('point').className = 'point ' + (on ? 'on' : 'off');
-      document.getElementById('etat').textContent = on ? 'Serveur en ligne' : 'Serveur hors ligne';
-      if (on && d.players) {
-        const n = d.players.online || 0;
-        document.getElementById('info').textContent = n === 0 ? 'Personne pour le moment' : `${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}`;
-        const noms = document.getElementById('noms');
-        for (const j of (d.players.list || [])) {
-          const s = document.createElement('span');
-          s.textContent = j.name || j;
-          noms.appendChild(s);
-        }
+      $('point').className = $('point2').className = 'point ' + (on ? 'on' : 'off');
+      const n = on && d.players ? d.players.online || 0 : 0;
+      $('etat').textContent = on ? `${n} en jeu` : 'Hors ligne';
+      $('nb').textContent = on ? n : '–';
+      for (const j of (on && d.players && d.players.list) || []) {
+        const nom = j.name || j;
+        const s = document.createElement('span');
+        s.className = 'verre';
+        const img = document.createElement('img');
+        img.src = 'https://mc-heads.net/avatar/' + encodeURIComponent(nom) + '/32';
+        img.alt = '';
+        s.append(img, nom);
+        $('joueurs').appendChild(s);
       }
     })
-    .catch(() => { document.getElementById('etat').textContent = 'État du serveur indisponible'; });
+    .catch(() => { $('etat').textContent = 'État indisponible'; });
+
+  // Version du launcher
+  fetch('version.json', { cache: 'no-store' }).then((r) => r.json())
+    .then((v) => { if (v.version) $('version').textContent = 'Version ' + v.version; }).catch(() => {});
+
+  // Lien Discord (réglé dans theme.json)
+  fetch('theme.json', { cache: 'no-store' }).then((r) => r.json())
+    .then((t) => { if (t.discord) { $('discord').href = t.discord; $('discord').hidden = false; } }).catch(() => {});
+
+  // Nouveautés en cartes illustrées
+  let toutes = [];
+  function afficherNouveautes(n) {
+    const zone = $('nouveautes');
+    zone.innerHTML = '';
+    toutes.slice(0, n).forEach((e, i) => {
+      const c = document.createElement('div');
+      c.className = 'carte-image';
+      c.title = (e.details || []).join('\n');
+      const img = document.createElement('div');
+      img.className = 'img';
+      img.style.background = e.image ? `center / cover no-repeat url("${e.image}")` : DEGRADES[i % DEGRADES.length];
+      const ombre = document.createElement('div');
+      ombre.className = 'ombre';
+      const contenu = document.createElement('div');
+      contenu.className = 'contenu';
+      const b = document.createElement('b');
+      b.textContent = e.titre;
+      const date = document.createElement('div');
+      date.className = 'date';
+      const logo = document.createElement('img');
+      logo.src = 'logo.png';
+      logo.alt = '';
+      date.append(logo, new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
+      contenu.append(b, date);
+      c.append(img, ombre, contenu);
+      zone.appendChild(c);
+    });
+    $('voir-plus').hidden = toutes.length <= n;
+  }
+  fetch('nouveautes.json', { cache: 'no-store' }).then((r) => r.json())
+    .then((liste) => { toutes = liste; afficherNouveautes(6); }).catch(() => {});
+  $('voir-plus').addEventListener('click', () => afficherNouveautes(toutes.length));
+
+  // Prochain événement avec compte à rebours
+  let prochain = null;
+  function compte() {
+    if (!prochain) return;
+    const ms = new Date(prochain.date).getTime() - Date.now();
+    if (ms <= 0) {
+      $('compte').innerHTML = '<div><b>EN COURS</b><small>REJOINS-NOUS !</small></div>';
+      $('tag-evenement').textContent = 'ÉVÉNEMENT EN COURS';
+      $('tag-evenement').hidden = false;
+      return;
+    }
+    const j = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+    $('compte').innerHTML = [[j, 'JOURS'], [h, 'HEURES'], [m, 'MIN'], [s, 'SEC']]
+      .map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+    const ceJour = new Date(prochain.date).toDateString() === new Date().toDateString();
+    $('tag-evenement').hidden = !ceJour;
+    if (ceJour) $('tag-evenement').textContent = 'ÉVÉNEMENT CE SOIR';
+  }
+  fetch('evenements.json', { cache: 'no-store' }).then((r) => r.json())
+    .then((liste) => {
+      prochain = liste.filter((e) => new Date(e.date).getTime() + (e.duree_h || 3) * 36e5 > Date.now())
+        .sort((a, b) => new Date(a.date) - new Date(b.date))[0] || null;
+      if (!prochain) return;
+      $('bloc-evenement').hidden = false;
+      $('ev-titre').textContent = prochain.titre;
+      $('ev-texte').textContent = new Date(prochain.date).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+        + (prochain.jeu ? ' · ' + prochain.jeu : '') + (prochain.description ? ' — ' + prochain.description : '');
+      compte();
+      setInterval(compte, 1000);
+    }).catch(() => {});
 </script>
 </body>
 </html>
