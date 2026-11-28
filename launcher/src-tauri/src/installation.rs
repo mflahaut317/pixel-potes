@@ -17,8 +17,8 @@ const AGENT: &str = "PixelPotes-Launcher";
 
 /// Résultat d'un clic sur JOUER.
 pub enum Issue {
-    /// Le jeu se lance.
-    Lance,
+    /// Le jeu se lance (numéro du processus Prism).
+    Lance(u32),
     /// Aucun compte Microsoft : Prism est ouvert pour se connecter.
     Connexion,
 }
@@ -354,8 +354,9 @@ pub fn importer_options(c: &Chemins, chemin: &str) -> Result<(), String> {
         let _ = fs::copy(&cible, c.jeu_dir().join("options.txt.avant-import"));
     }
     fs::copy(&source, &cible).map_err(|e| erreur("Copie impossible", e))?;
-    // Réglages des shaders (Iris), s'il y en a à côté
+    // Réglages des shaders (Iris) et cartes Xaero, s'il y en a à côté
     if let Some(dossier) = source.parent() {
+        importer_cartes(c, dossier);
         let iris = dossier.join("config").join("iris.properties");
         if iris.exists() {
             let _ = fs::create_dir_all(c.jeu_dir().join("config"));
@@ -413,6 +414,97 @@ fn synchroniser_mods(c: &Chemins, etape: &mut dyn FnMut(&str, f32)) -> Result<()
     Ok(())
 }
 
+// ---------- Cartes Xaero : une seule carte, quelle que soit l'adresse utilisée ----------
+// Xaero range la carte par adresse de serveur (xaero/world-map/Multiplayer_<adresse>). Comme on rejoint le serveur
+// par plusieurs chemins (maison, IPv6, tunnel), on garde une seule vraie carte (celle du tunnel) et les autres
+// dossiers deviennent des raccourcis (« jonctions ») vers elle.
+const CARTE_PRINCIPALE: &str = "Multiplayer_dedication-rubbish.tun.ply.gg";
+
+fn est_jonction(p: &Path) -> bool {
+    fs::read_link(p).is_ok()
+}
+
+/// Copie récursive : n'écrase un fichier que si la source est plus récente.
+fn fusionner(source: &Path, cible: &Path) {
+    let _ = fs::create_dir_all(cible);
+    let Ok(entrees) = fs::read_dir(source) else { return };
+    for e in entrees.flatten() {
+        let nom = e.file_name();
+        if nom == ".lock" {
+            continue;
+        }
+        let de = e.path();
+        let vers = cible.join(&nom);
+        if de.is_dir() {
+            fusionner(&de, &vers);
+        } else {
+            let plus_recent = match (fs::metadata(&de).and_then(|m| m.modified()), fs::metadata(&vers).and_then(|m| m.modified())) {
+                (Ok(a), Ok(b)) => a > b,
+                (_, Err(_)) => true,
+                _ => false,
+            };
+            if plus_recent {
+                let _ = fs::copy(&de, &vers);
+            }
+        }
+    }
+}
+
+fn jonction(lien: &Path, cible: &Path) {
+    let mut commande = Command::new("cmd");
+    commande.arg("/C").arg("mklink").arg("/J").arg(lien).arg(cible);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        commande.creation_flags(0x0800_0000);
+    }
+    let _ = commande.status();
+}
+
+fn unifier_cartes(c: &Chemins) {
+    for genre in ["world-map", "minimap"] {
+        let base = c.jeu_dir().join("xaero").join(genre);
+        let principale = base.join(CARTE_PRINCIPALE);
+        let _ = fs::create_dir_all(&principale);
+        let mut noms: Vec<String> = fs::read_dir(&base)
+            .map(|l| l.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect())
+            .unwrap_or_default();
+        if !noms.iter().any(|n| n == "Multiplayer_minecraft.local") {
+            noms.push("Multiplayer_minecraft.local".into());
+        }
+        for nom in noms {
+            if !nom.starts_with("Multiplayer_") || nom == CARTE_PRINCIPALE {
+                continue;
+            }
+            let dossier = base.join(&nom);
+            if est_jonction(&dossier) {
+                continue;
+            }
+            if dossier.is_dir() {
+                fusionner(&dossier, &principale);
+                if fs::remove_dir_all(&dossier).is_err() {
+                    continue;
+                }
+            }
+            jonction(&dossier, &principale);
+        }
+    }
+}
+
+/// Récupère les cartes et points de passage Xaero d'un autre Minecraft (dossier du jeu donné).
+fn importer_cartes(c: &Chemins, jeu_source: &Path) {
+    for genre in ["world-map", "minimap"] {
+        let source = jeu_source.join("xaero").join(genre);
+        let Ok(entrees) = fs::read_dir(&source) else { continue };
+        for e in entrees.flatten() {
+            let nom = e.file_name().to_string_lossy().to_string();
+            if nom.starts_with("Multiplayer_") && e.path().is_dir() {
+                fusionner(&e.path(), &c.jeu_dir().join("xaero").join(genre).join(CARTE_PRINCIPALE));
+            }
+        }
+    }
+}
+
 /// Un compte Microsoft est-il déjà connecté dans Prism ?
 fn compte_connecte(c: &Chemins) -> bool {
     fs::read_to_string(c.prism_dir().join("accounts.json"))
@@ -435,11 +527,12 @@ pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, eta
             .map_err(|e| erreur("Prism ne démarre pas", e))?;
         return Ok(Issue::Connexion);
     }
+    unifier_cartes(c);
     etape("Lancement du jeu…", 1.0);
-    Command::new(c.prism_exe())
+    let prism = Command::new(c.prism_exe())
         .current_dir(c.prism_dir())
         .args(["--launch", INSTANCE, "--server", serveur])
         .spawn()
         .map_err(|e| erreur("Prism ne démarre pas", e))?;
-    Ok(Issue::Lance)
+    Ok(Issue::Lance(prism.id()))
 }

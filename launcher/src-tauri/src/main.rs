@@ -1,6 +1,7 @@
 // Pas de fenêtre de console sous Windows
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod fenetres;
 mod installation;
 mod serveur;
 
@@ -108,11 +109,21 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
         let serveur = adresse_de_jeu();
         let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
         match resultat {
-            Ok(installation::Issue::Lance) => {
-                // Le jeu démarre : le launcher se ferme tout seul quelques secondes après
+            Ok(installation::Issue::Lance(pid)) => {
+                // Le launcher se cache, masque les fenêtres d'attente de Prism, puis se ferme quand le jeu est ouvert
                 let app3 = app2.clone();
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    std::thread::sleep(std::time::Duration::from_millis(1500));
+                    if let Some(f) = app3.get_webview_window("main") {
+                        let _ = f.hide();
+                    }
+                    let debut = std::time::Instant::now();
+                    while debut.elapsed().as_secs() < 180 {
+                        if fenetres::surveiller(pid) {
+                            break;
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(150));
+                    }
                     app3.exit(0);
                 });
                 Ok("lance".to_string())
