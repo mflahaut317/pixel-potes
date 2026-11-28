@@ -35,9 +35,14 @@ struct Progression {
 #[tauri::command]
 async fn etat_serveur() -> serveur::Etat {
     tauri::async_runtime::spawn_blocking(|| {
-        let (hote, local) = adresse();
-        let mut etat = serveur::interroger(hote, PORT);
-        etat.local = local;
+        // Toujours par le tunnel : c'est le ping que voient les potes
+        let mut etat = serveur::interroger(HOTE, PORT);
+        etat.local = serveur_local();
+        if !etat.en_ligne && etat.local {
+            // Tunnel coupé mais serveur allumé : on montre quand même l'état réel
+            etat = serveur::interroger(HOTE_LOCAL, PORT);
+            etat.local = true;
+        }
         etat
     })
         .await
