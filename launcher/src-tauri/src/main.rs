@@ -327,6 +327,22 @@ fn profil(app: tauri::AppHandle) -> Option<installation::Profil> {
     installation::profil(&chemins)
 }
 
+/// Comptes Microsoft enregistrés (connexion, changement de compte, déconnexion).
+#[tauri::command]
+fn comptes(app: tauri::AppHandle) -> Vec<installation::Compte> {
+    racine(&app).map(|r| installation::comptes(&installation::Chemins { racine: r })).unwrap_or_default()
+}
+
+#[tauri::command]
+fn modifier_compte(app: tauri::AppHandle, uuid: String, retirer: bool) -> Result<(), String> {
+    installation::modifier_compte(&installation::Chemins { racine: racine(&app)? }, &uuid, retirer)
+}
+
+#[tauri::command]
+fn ajouter_compte(app: tauri::AppHandle) -> Result<(), String> {
+    installation::ouvrir_comptes(&installation::Chemins { racine: racine(&app)? })
+}
+
 /// Ouvre une page web dans le navigateur (seulement nos propres adresses).
 #[tauri::command]
 fn ouvrir_lien(url: String) -> Result<(), String> {
@@ -381,7 +397,7 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
 fn main() {
     discord::demarrer();
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports, profil, ouvrir_lien, statistiques])
+        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports, profil, ouvrir_lien, statistiques, comptes, modifier_compte, ajouter_compte])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer Pixel Potes");
 }

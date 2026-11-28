@@ -622,6 +622,58 @@ pub fn profil(c: &Chemins) -> Option<Profil> {
     Some(Profil { nom, uuid })
 }
 
+/// Tous les comptes Microsoft enregistrés dans Prism (pour changer de compte depuis le launcher).
+#[derive(serde::Serialize)]
+pub struct Compte { pub nom: String, pub uuid: String, pub actif: bool }
+
+fn lire_comptes(c: &Chemins) -> Option<serde_json::Value> {
+    serde_json::from_str(&fs::read_to_string(c.prism_dir().join("accounts.json")).ok()?).ok()
+}
+
+pub fn comptes(c: &Chemins) -> Vec<Compte> {
+    let Some(v) = lire_comptes(c) else { return vec![] };
+    let liste = v["accounts"].as_array().cloned().unwrap_or_default();
+    let un_actif = liste.iter().any(|a| a["active"].as_bool() == Some(true));
+    liste.iter().enumerate().filter_map(|(i, a)| {
+        Some(Compte {
+            nom: a["profile"]["name"].as_str()?.to_string(),
+            uuid: a["profile"]["id"].as_str().unwrap_or("").to_string(),
+            actif: a["active"].as_bool() == Some(true) || (!un_actif && i == 0),
+        })
+    }).collect()
+}
+
+/// Change le compte utilisé (Prism lit « active » au prochain lancement) ou retire un compte.
+pub fn modifier_compte(c: &Chemins, uuid: &str, retirer: bool) -> Result<(), String> {
+    let mut v = lire_comptes(c).ok_or("Aucun compte enregistré")?;
+    let liste = v["accounts"].as_array_mut().ok_or("Fichier des comptes illisible")?;
+    if retirer {
+        liste.retain(|a| a["profile"]["id"].as_str() != Some(uuid));
+        // le premier compte restant devient le compte utilisé
+        if !liste.iter().any(|a| a["active"].as_bool() == Some(true)) {
+            if let Some(a) = liste.first_mut() { a["active"] = serde_json::Value::Bool(true); }
+        }
+    } else {
+        for a in liste.iter_mut() {
+            let choisi = a["profile"]["id"].as_str() == Some(uuid);
+            if let Some(o) = a.as_object_mut() {
+                if choisi { o.insert("active".into(), serde_json::Value::Bool(true)); } else { o.remove("active"); }
+            }
+        }
+    }
+    let texte = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
+    fs::write(c.prism_dir().join("accounts.json"), texte).map_err(|e| erreur("Impossible d'enregistrer les comptes", e))
+}
+
+/// Ouvre Prism pour ajouter un compte Microsoft (Comptes → Ajouter Microsoft).
+pub fn ouvrir_comptes(c: &Chemins) -> Result<(), String> {
+    if !c.prism_exe().exists() {
+        return Err("Clique d'abord une fois sur JOUER : le launcher installe le jeu, puis te demande de te connecter.".into());
+    }
+    Command::new(c.prism_exe()).current_dir(c.prism_dir()).spawn().map_err(|e| erreur("Prism ne démarre pas", e))?;
+    Ok(())
+}
+
 /// Un compte Microsoft est-il déjà connecté dans Prism ?
 fn compte_connecte(c: &Chemins) -> bool {
     fs::read_to_string(c.prism_dir().join("accounts.json"))

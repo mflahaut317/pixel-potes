@@ -69,6 +69,7 @@ $('auto').addEventListener('change', () => sauverReglages({ auto: $('auto').chec
 async function majProfil() {
   let p = null;
   try { p = await invoke('profil'); } catch (e) { }
+  majComptes(!!(p && p.nom));
   if (p && p.nom) {
     const id = encodeURIComponent(p.uuid || p.nom);
     $('profil-nom').textContent = p.nom;
@@ -78,13 +79,63 @@ async function majProfil() {
     $('skin').src = `https://mc-heads.net/body/${id}/220`;
     $('skin').hidden = false;
   } else {
-    $('profil-nom').textContent = 'Mon compte';
+    $('profil-nom').textContent = 'Se connecter';
     $('menu-nom').textContent = 'Pas encore connecté';
     $('tete').src = $('menu-tete').src = 'logo.png';
     $('info-pseudo').textContent = 'Pas encore connecté';
     $('skin').hidden = true;
   }
 }
+
+// Connexion, changement de compte et déconnexion (comptes gardés par Prism)
+async function majComptes(connecte) {
+  $('menu-connexion').hidden = connecte;
+  $('menu-skin').hidden = !connecte;
+  $('menu-ajouter').hidden = !connecte;
+  $('menu-deconnexion').hidden = !connecte;
+  $('menu-voir-profil').hidden = !connecte;
+  let liste = [];
+  try { liste = await invoke('comptes'); } catch (e) { }
+  const zone = $('menu-comptes');
+  zone.innerHTML = '';
+  liste.filter((c) => !c.actif).forEach((c) => {
+    const b = element('button', 'compte-autre');
+    const img = document.createElement('img');
+    img.src = `https://mc-heads.net/avatar/${encodeURIComponent(c.uuid || c.nom)}/32`;
+    img.alt = '';
+    b.append(img, document.createTextNode(c.nom), element('small', '', 'Utiliser'));
+    b.addEventListener('click', async () => { await invoke('modifier_compte', { uuid: c.uuid, retirer: false }).catch(() => { }); majProfil(); });
+    zone.appendChild(b);
+  });
+}
+async function ouvrirConnexion() {
+  fermerMenu();
+  try {
+    await invoke('ajouter_compte');
+    message('Dans la fenêtre Prism : clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism quand c\'est fait.');
+  } catch (e) { message('⚠ ' + e); }
+}
+$('menu-connexion').addEventListener('click', ouvrirConnexion);
+$('menu-ajouter').addEventListener('click', ouvrirConnexion);
+// Deux clics pour se déconnecter (pas de fenêtre de confirmation)
+let confirmerDeconnexion = 0;
+$('menu-deconnexion').addEventListener('click', async () => {
+  const actif = (await invoke('comptes').catch(() => [])).find((c) => c.actif);
+  if (!actif) return;
+  if (Date.now() - confirmerDeconnexion > 4000) {
+    confirmerDeconnexion = Date.now();
+    $('menu-deconnexion').textContent = `Confirmer : déconnecter ${actif.nom}`;
+    setTimeout(() => { $('menu-deconnexion').textContent = 'Se déconnecter'; }, 4000);
+    return;
+  }
+  confirmerDeconnexion = 0;
+  $('menu-deconnexion').textContent = 'Se déconnecter';
+  await invoke('modifier_compte', { uuid: actif.uuid, retirer: true }).catch((e) => message('⚠ ' + e));
+  fermerMenu();
+  majProfil();
+});
+// Retour sur le launcher (après une connexion dans Prism) : le compte affiché se met à jour
+window.addEventListener('focus', () => majProfil());
 
 // ---------- Page profil ----------
 function duree(s) {

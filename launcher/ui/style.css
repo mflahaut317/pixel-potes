@@ -297,3 +297,12 @@ input[type=number] { width: 84px; }
   transition: transform 0.12s, filter 0.12s; }
 .bouton-rejoindre:hover { transform: translateY(-1px); filter: brightness(1.08); }
 .bouton-rejoindre:disabled { filter: grayscale(0.6) brightness(0.7); cursor: default; transform: none; }
+
+/* Comptes Microsoft dans le menu du profil */
+#menu-comptes { display: flex; flex-direction: column; gap: 4px; }
+#menu-comptes:empty { display: none; }
+.compte-autre { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 13px; text-align: left; }
+.compte-autre:hover { background: rgba(255, 255, 255, 0.06); }
+.compte-autre img { width: 22px; height: 22px; border-radius: 5px; image-rendering: pixelated; }
+.compte-autre small { color: var(--doux); font-weight: 600; margin-left: auto; }
+.lien.rouge { color: #ff7a7a; }
