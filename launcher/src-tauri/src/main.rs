@@ -1,6 +1,7 @@
 // Pas de fenêtre de console sous Windows
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod discord;
 mod fenetres;
 mod installation;
 mod serveur;
@@ -111,6 +112,8 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
         let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
         match resultat {
             Ok(installation::Issue::Lance(pid)) => {
+                // En jeu : le statut Discord du launcher s'efface, le mod Pixel Potes prend le relais
+                discord::EN_JEU.store(true, std::sync::atomic::Ordering::Relaxed);
                 // Le launcher se cache, masque les fenêtres d'attente de Prism, puis se ferme quand le jeu est ouvert
                 let app3 = app2.clone();
                 // La surveillance démarre tout de suite (les fenêtres de Prism apparaissent vite)
@@ -143,6 +146,7 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                     }
                     let c = installation::Chemins { racine: racine_jeu };
                     if let Some(p) = installation::dernier_plantage(&c, lancement_ms) {
+                        discord::EN_JEU.store(false, std::sync::atomic::Ordering::Relaxed);
                         let _ = app3.emit("plantage", p);
                         if let Some(f) = app3.get_webview_window("main") {
                             let _ = f.show();
@@ -281,6 +285,7 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 fn main() {
+    discord::demarrer();
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports])
         .run(tauri::generate_context!())
