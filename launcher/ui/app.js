@@ -21,6 +21,7 @@ function allerA(page) {
   document.querySelectorAll('.cote [data-page]').forEach((b) => b.classList.toggle('actif', b.dataset.page === page));
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('actif', p.id === 'page-' + page));
   if (page === 'profil') majPageProfil();
+  if (page === 'evenements') majEvenements();
   fermerMenu();
 }
 document.querySelectorAll('.cote [data-page]').forEach((b) => b.addEventListener('click', () => allerA(b.dataset.page)));
@@ -589,7 +590,10 @@ function dateLongue(iso) {
 }
 async function majEvenements() {
   try {
-    const r = await fetch(SITE_BRUT + 'evenements.json', { cache: 'no-store' });
+    // L'API GitHub n'a pas le cache de 5 min de raw.githubusercontent : l'événement apparaît tout de suite
+    let r = await fetch('https://api.github.com/repos/mflahaut317/pixel-potes/contents/site/evenements.json?ref=main',
+      { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null);
+    if (!r || !r.ok) r = await fetch(SITE_BRUT + 'evenements.json', { cache: 'no-store' });
     evenements = (await r.json()).filter((e) => new Date(e.date).getTime() + (e.duree_h || 3) * 3600e3 > Date.now())
       .sort((x, y) => new Date(x.date) - new Date(y.date));
   } catch (e) { return; }
@@ -615,8 +619,12 @@ async function majEvenements() {
 function compteARebours() {
   const p = evenements[0];
   const puce = $('puce-evenement');
+  const pastille = $('pastille-evenement');
+  pastille.hidden = !p;
   if (!p) { puce.hidden = true; return; }
   const ms = new Date(p.date).getTime() - Date.now();
+  pastille.classList.toggle('en-cours', ms <= 0);
+  pastille.title = p.titre;
   if (ms <= 0) {
     $('compte').innerHTML = '<div><b>EN COURS</b><small>REJOINS-NOUS !</small></div>';
     puce.textContent = 'ÉVÉNEMENT EN COURS';
@@ -633,7 +641,7 @@ function compteARebours() {
 
 // ---------- Démarrage ----------
 majEvenements();
-setInterval(majEvenements, 5 * 60 * 1000);
+setInterval(majEvenements, 2 * 60 * 1000);
 setInterval(compteARebours, 1000);
 majProfil();
 majStats();

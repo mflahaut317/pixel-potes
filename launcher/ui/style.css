@@ -281,3 +281,11 @@ input[type=number] { width: 84px; }
 ::-webkit-scrollbar-thumb { background: rgba(91, 209, 107, 0.35); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(91, 209, 107, 0.6); }
 ::-webkit-scrollbar-button { display: none; height: 0; }
+
+/* Pastille rouge sur l'icône Événements quand un événement est prévu */
+.cote .icone { position: relative; }
+.pastille-rouge { position: absolute; top: 11px; right: 11px; width: 10px; height: 10px; border-radius: 50%;
+  background: #ff5c5c; box-shadow: 0 0 0 2px #12161c, 0 0 8px rgba(255, 92, 92, 0.8); pointer-events: none; }
+.pastille-rouge[hidden] { display: none; }
+.pastille-rouge.en-cours { animation: pulse-rouge 1.4s ease-in-out infinite; }
+@keyframes pulse-rouge { 50% { transform: scale(1.35); } }
