@@ -1,6 +1,6 @@
 [package]
 name = "pixel-potes"
-version = "1.8.1"
+version = "1.9.0"
 description = "Launcher Pixel Potes (survie entre potes)"
 edition = "2021"
 

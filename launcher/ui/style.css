@@ -104,6 +104,7 @@ main { flex: 1; display: flex; flex-direction: column; padding: 24px 40px 26px 5
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 
 .heros { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 520px; }
+.puces { display: flex; gap: 8px; }
 .puce-pilule { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #d7d8da; background: var(--pastille); padding: 6px 12px; border-radius: 99px; }
 h1 { font-size: 64px; font-weight: 900; letter-spacing: 1px; line-height: 1; margin-top: 18px; }
 .description { margin-top: 12px; font-weight: 700; color: var(--vert); font-size: 15px; }
@@ -200,3 +201,14 @@ input[type=number] { width: 80px; }
 .texte-bouton { background: none; border: none; cursor: pointer; font-weight: 800; font-size: 13px; letter-spacing: 0.6px; padding: 8px 12px; border-radius: 8px; color: #c7c8ca; }
 .texte-bouton:hover { background: rgba(255,255,255,0.06); }
 .texte-bouton.accent { color: var(--vert); }
+
+/* ---------- Événements ---------- */
+.puce-pilule.rouge { background: #ff6b6b; color: #fff; }
+.prochain { background: linear-gradient(135deg, rgba(255,107,107,0.18), rgba(28,30,34,0.75) 60%); border: 1px solid rgba(255,107,107,0.3); border-radius: 18px; padding: 22px 24px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+.prochain h3 { font-size: 28px; font-weight: 900; }
+.prochain .texte { margin-top: 0; }
+.compte { display: flex; gap: 10px; margin: 6px 0; }
+.compte div { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 8px 14px; text-align: center; min-width: 64px; }
+.compte b { display: block; font-size: 24px; font-weight: 900; }
+.compte small { font-size: 10px; color: var(--doux); font-weight: 700; letter-spacing: 1px; }
+.prochain .aide strong { color: var(--vert); }

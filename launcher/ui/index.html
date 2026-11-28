@@ -24,6 +24,9 @@
         <button class="icone" data-page="nouveautes" title="Nouveautés">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
         </button>
+        <button class="icone" data-page="evenements" title="Événements">
+          <svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5zm2 2v3h3v-3z"/></svg>
+        </button>
         <button class="icone" data-page="parametres" title="Paramètres">
           <svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
         </button>
@@ -76,7 +79,7 @@
     <!-- ========== Accueil ========== -->
     <section class="page actif" id="page-accueil">
       <div class="heros">
-        <span class="puce-pilule" id="puce-version">● SURVIE</span>
+        <div class="puces"><span class="puce-pilule" id="puce-version">● SURVIE</span><span class="puce-pilule rouge" id="puce-evenement" hidden></span></div>
         <h1 id="nom">PIXEL POTES</h1>
         <p class="description" id="sous-titre">La survie entre potes</p>
         <p class="texte" id="texte-accueil">Construisez, explorez et survivez ensemble. Les mods se mettent à jour tout seuls : clique sur Jouer, on s'occupe du reste.</p>
@@ -132,6 +135,19 @@
     <section class="page" id="page-nouveautes">
       <h2 class="titre-page">NOUVEAUTÉS</h2>
       <div class="cartes" id="nouveautes"><div class="vide">Chargement…</div></div>
+    </section>
+
+    <!-- ========== Événements ========== -->
+    <section class="page" id="page-evenements">
+      <h2 class="titre-page">ÉVÉNEMENTS</h2>
+      <div class="prochain" id="prochain" hidden>
+        <span class="puce-pilule rouge">PROCHAIN ÉVÉNEMENT</span>
+        <h3 id="prochain-titre"></h3>
+        <p class="texte" id="prochain-texte"></p>
+        <div class="compte" id="compte"></div>
+        <p class="aide">Le jour J : lance le jeu, puis clique sur <strong>[Rejoindre]</strong> dans le chat. Tes affaires de survie sont mises à l'abri pendant l'événement.</p>
+      </div>
+      <div class="cartes" id="liste-evenements"><div class="vide">Chargement…</div></div>
     </section>
 
     <!-- ========== Paramètres ========== -->

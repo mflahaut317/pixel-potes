@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-11-28",
+    "titre": "Les soirées événements arrivent !",
+    "mods": [
+      "Événements 1.0",
+      "Launcher 1.9"
+    ],
+    "details": [
+      "Nouveau monde d'événement, séparé de la survie : tes affaires sont mises à l'abri pendant l'événement et rendues au retour.",
+      "Premier jeu : le cache-cache (un coup de poing sur un caché = trouvé, les cachés brillent la dernière minute).",
+      "Page Événements dans le launcher, avec le compte à rebours de la prochaine soirée.",
+      "Le launcher a maintenant le nouveau logo penché comme icône."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "titre": "Launcher : ton profil",
     "mods": [
       "Launcher 1.8"

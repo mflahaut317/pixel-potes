@@ -509,7 +509,59 @@ async function appliquerTheme() {
   $('fond-voile').style.opacity = (video || image) ? (t.fond_assombrir ?? 1) : 0.35;
 }
 
+// ---------- Événements (site/evenements.json) ----------
+let evenements = [];
+function dateLongue(iso) {
+  return new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+async function majEvenements() {
+  try {
+    const r = await fetch(SITE_BRUT + 'evenements.json', { cache: 'no-store' });
+    evenements = (await r.json()).filter((e) => new Date(e.date).getTime() + (e.duree_h || 3) * 3600e3 > Date.now())
+      .sort((x, y) => new Date(x.date) - new Date(y.date));
+  } catch (e) { return; }
+  const liste = $('liste-evenements');
+  liste.innerHTML = '';
+  evenements.slice(1).forEach((e, i) => {
+    const c = carte(e.date, e.titre, i + 1);
+    c.querySelector('.date').textContent = dateLongue(e.date);
+    if (e.jeu) { const m = element('div', 'mods'); m.appendChild(element('span', 'mod', e.jeu)); c.appendChild(m); }
+    if (e.description) { const ul = element('ul'); ul.appendChild(element('li', '', e.description)); c.appendChild(ul); }
+    liste.appendChild(c);
+  });
+  const p = evenements[0];
+  $('prochain').hidden = !p;
+  if (p) {
+    $('prochain-titre').textContent = p.titre;
+    $('prochain-texte').textContent = dateLongue(p.date) + (p.jeu ? ' · ' + p.jeu : '') + (p.description ? ' — ' + p.description : '');
+  } else {
+    liste.innerHTML = '<div class="vide">Aucun événement prévu pour le moment.</div>';
+  }
+  compteARebours();
+}
+function compteARebours() {
+  const p = evenements[0];
+  const puce = $('puce-evenement');
+  if (!p) { puce.hidden = true; return; }
+  const ms = new Date(p.date).getTime() - Date.now();
+  if (ms <= 0) {
+    $('compte').innerHTML = '<div><b>EN COURS</b><small>REJOINS-NOUS !</small></div>';
+    puce.textContent = 'ÉVÉNEMENT EN COURS';
+    puce.hidden = false;
+    return;
+  }
+  const j = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+  $('compte').innerHTML = [[j, 'JOURS'], [h, 'HEURES'], [m, 'MIN'], [s, 'SEC']]
+    .map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`).join('');
+  const memeJour = new Date(p.date).toDateString() === new Date().toDateString();
+  puce.textContent = memeJour ? 'ÉVÉNEMENT CE SOIR · ' + new Date(p.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+  puce.hidden = !memeJour;
+}
+
 // ---------- Démarrage ----------
+majEvenements();
+setInterval(majEvenements, 5 * 60 * 1000);
+setInterval(compteARebours, 1000);
 majProfil();
 majServeur();
 setInterval(majServeur, 20000);
