@@ -1,0 +1,44 @@
+[
+  {
+    "date": "2026-11-28",
+    "titre": "Le launcher Pixel Potes est là",
+    "mods": ["Launcher 1.1", "Pixel Potes 1.0.0"],
+    "details": [
+      "Un seul programme pour jouer : il installe tout et te connecte directement au serveur.",
+      "Les mods se mettent à jour tout seuls, sans fenêtre à valider.",
+      "Paramètres : affichage du jeu (fenêtre ou plein écran) et import de tes réglages Minecraft.",
+      "Quand tu te déconnectes du serveur, le jeu se ferme proprement.",
+      "Le launcher se met à jour lui-même : un bandeau te prévient."
+    ]
+  },
+  {
+    "date": "2026-11-26",
+    "titre": "Visage : ta webcam en jeu",
+    "mods": ["Visage 1.2.0"],
+    "details": [
+      "Touche N : ouvre le menu de ta caméra (allumer, choisir la caméra, rotation, miroir, zoom).",
+      "Ta webcam s'affiche sur la tête de ton perso, à 25 images par seconde.",
+      "Option « au-dessus » : la caméra des autres dans un rond au-dessus de leur pseudo, visible de loin.",
+      "Marche aussi avec ton téléphone comme webcam (DroidCam, Iriun…)."
+    ]
+  },
+  {
+    "date": "2026-11-25",
+    "titre": "Durabilité : plus d'outil cassé par surprise",
+    "mods": ["Durabilité 1.0.0"],
+    "details": [
+      "À droite de la barre d'objets : ton outil et ton armure avec leurs utilisations restantes.",
+      "Le nombre restant s'affiche sur les cases des outils abîmés.",
+      "Alerte sonore quand un objet équipé passe sous 10 %, puis sous 3 %."
+    ]
+  },
+  {
+    "date": "2026-11-24",
+    "titre": "Chantiers à plusieurs et journal du serveur",
+    "mods": ["Chantier 2.17", "Souvenirs 1.0.0"],
+    "details": [
+      "Chantier : le fantôme de construction se partage avec ton groupe et se lie à ta party.",
+      "Souvenirs (touche J) : le journal des moments marquants (exploits, boss, chantiers finis), avec tes captures."
+    ]
+  }
+]

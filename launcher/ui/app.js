@@ -23,44 +23,56 @@ async function majServeur() {
   }
 }
 
-// ---------- Nouveautés : derniers changements du pack ----------
+// ---------- Nouveautés : écrites à la main sur le site, sinon l'historique du pack ----------
 function dateCourte(iso) {
   return new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 }
+function element(tag, classe, texte) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+}
 async function majNouveautes() {
   const liste = $('nouveautes');
+  try {
+    const r = await fetch('https://mflahaut317.github.io/pixel-potes/nouveautes.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('absent');
+    const entrees = await r.json();
+    liste.innerHTML = '';
+    for (const n of entrees) {
+      const li = element('li');
+      li.appendChild(element('div', 'date', dateCourte(n.date)));
+      li.appendChild(element('div', 'titre', n.titre));
+      if (n.mods && n.mods.length) {
+        const mods = element('div', 'mods');
+        for (const m of n.mods) mods.appendChild(element('span', 'mod', m));
+        li.appendChild(mods);
+      }
+      if (n.details && n.details.length) {
+        const ul = element('ul', 'details');
+        for (const d of n.details) ul.appendChild(element('li', '', d));
+        li.appendChild(ul);
+      }
+      liste.appendChild(li);
+    }
+    if (!entrees.length) liste.innerHTML = '<li class="vide">Rien de neuf.</li>';
+  } catch (err) {
+    await historiquePack(liste);
+  }
+}
+async function historiquePack(liste) {
   try {
     const r = await fetch('https://api.github.com/repos/mflahaut317/survie-pack/commits?per_page=8');
     const commits = await r.json();
     liste.innerHTML = '';
     for (const c of commits) {
       const message = c.commit.message.split('\n')[0];
-      const li = document.createElement('li');
-      const date = document.createElement('div');
-      date.className = 'date';
-      date.textContent = dateCourte(c.commit.author.date);
-      li.appendChild(date);
-      const maj = message.match(/^Mise à jour :\s*(.*)$/);
-      if (maj) {
-        // « Chantier 2.17.1 Souvenirs 1.0.0 … » -> une étiquette par mod
-        const mods = document.createElement('div');
-        mods.className = 'mods';
-        for (const m of maj[1].matchAll(/(\S+)\s+(\d+(?:\.\d+)+)/g)) {
-          const s = document.createElement('span');
-          s.className = 'mod';
-          s.textContent = `${m[1]} ${m[2]}`;
-          mods.appendChild(s);
-        }
-        li.appendChild(mods);
-      } else {
-        const msg = document.createElement('div');
-        msg.className = 'msg';
-        msg.textContent = message;
-        li.appendChild(msg);
-      }
+      const li = element('li');
+      li.appendChild(element('div', 'date', dateCourte(c.commit.author.date)));
+      li.appendChild(element('div', 'msg', message.replace(/^Mise à jour :\s*/, 'Mise à jour : ')));
       liste.appendChild(li);
     }
-    if (!commits.length) liste.innerHTML = '<li class="vide">Rien de neuf.</li>';
   } catch (err) {
     liste.innerHTML = '<li class="vide">Nouveautés indisponibles (pas d\'Internet ?).</li>';
   }
@@ -69,13 +81,17 @@ async function majNouveautes() {
 // ---------- Mémoire ----------
 function afficherRam() {
   const go = $('ram').value / 1024;
+  $('conseil').textContent = go > 8
+    ? 'Trop de mémoire peut provoquer des saccades : 4 à 6 Go suffisent'
+    : '4 à 6 Go conseillés avec les shaders';
+  $('conseil').style.color = go > 8 ? '#f2c94c' : '';
   $('ram-valeur').textContent = (Number.isInteger(go) ? go : go.toFixed(1).replace('.', ',')) + ' Go';
 }
 async function initRam() {
   try {
     const total = await invoke('memoire_totale');
     // On laisse au moins 2,5 Go à Windows
-    const max = Math.max(2048, Math.min(16384, Math.floor((total - 2560) / 512) * 512));
+    const max = Math.max(2048, Math.min(12288, Math.floor((total - 2560) / 512) * 512));
     $('ram').max = max;
   } catch (e) { /* valeurs par défaut */ }
   let ram = 4096;

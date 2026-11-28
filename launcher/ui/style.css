@@ -128,3 +128,6 @@ header { position: relative; }
 .banniere .barre-maj { flex: 1; max-width: 260px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
 .banniere .barre-maj[hidden] { display: none; }
 .banniere .barre-maj div { height: 100%; width: 0; background: #56a0ff; transition: width 0.2s; }
+.nouveautes .titre { margin-top: 4px; font-weight: 700; font-size: 15px; }
+.nouveautes .details { margin: 8px 0 0 18px; display: block; }
+.nouveautes .details li { padding: 0; border: none; background: none; font-size: 13px; color: #c2ccc4; margin-bottom: 3px; }
