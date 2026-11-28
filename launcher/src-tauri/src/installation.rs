@@ -284,6 +284,7 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
     regler_option(c, "fullscreen", if affichage.mode == "plein_ecran" { "true" } else { "false" })?;
     ecran_de_chargement(c);
+    serveur_dans_la_liste(c);
     // Fond sombre derrière le logo Pixel Potes de l'écran de chargement (au lieu du rouge Mojang)
     regler_option(c, "darkMojangStudiosBackground", "true")?;
     Ok(())
@@ -323,6 +324,41 @@ fn ecran_de_chargement(c: &Chemins) {
     }
     let _ = fs::create_dir_all(&config);
     let _ = fs::write(&chemin, lignes.join("\n") + "\n");
+}
+
+/// Adresse du serveur pour tout le monde (tunnel playit.gg).
+pub const ADRESSE_SERVEUR: &str = "dedication-rubbish.tun.ply.gg";
+
+/// Met « Pixel Potes » en tête de la liste des serveurs du jeu (servers.dat), en gardant les serveurs ajoutés à la main.
+fn serveur_dans_la_liste(c: &Chemins) {
+    use fastnbt::Value;
+    use std::collections::HashMap;
+    let chemin = c.jeu_dir().join("servers.dat");
+    let mut racine: HashMap<String, Value> = fs::read(&chemin)
+        .ok()
+        .and_then(|o| fastnbt::from_bytes::<Value>(&o).ok())
+        .and_then(|v| if let Value::Compound(m) = v { Some(m) } else { None })
+        .unwrap_or_default();
+    let mut serveurs: Vec<Value> = match racine.remove("servers") {
+        Some(Value::List(l)) => l,
+        _ => Vec::new(),
+    };
+    // l'ancienne entrée Pixel Potes (ou le même serveur ajouté à la main) est remplacée
+    serveurs.retain(|s| {
+        let Value::Compound(m) = s else { return true };
+        let ip = match m.get("ip") { Some(Value::String(t)) => t.to_lowercase(), _ => String::new() };
+        let nom = match m.get("name") { Some(Value::String(t)) => t.clone(), _ => String::new() };
+        nom != "Pixel Potes" && !ip.starts_with(ADRESSE_SERVEUR) && !ip.starts_with("minecraft.local")
+    });
+    let mut entree = HashMap::new();
+    entree.insert("name".to_string(), Value::String("Pixel Potes".to_string()));
+    entree.insert("ip".to_string(), Value::String(ADRESSE_SERVEUR.to_string()));
+    entree.insert("acceptTextures".to_string(), Value::Byte(1));
+    serveurs.insert(0, Value::Compound(entree));
+    racine.insert("servers".to_string(), Value::List(serveurs));
+    if let Ok(octets) = fastnbt::to_bytes(&Value::Compound(racine)) {
+        let _ = fs::write(&chemin, octets);
+    }
 }
 
 /// Change (ou ajoute) une ligne « cle:valeur » dans options.txt du jeu.

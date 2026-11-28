@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-11-28",
+    "titre": "Écran de chargement Pixel Potes",
+    "mods": [
+      "Launcher 2.2",
+      "Pixel Potes 1.3"
+    ],
+    "image": "illustrations/launcher.png",
+    "details": [
+      "L'écran de chargement est aux couleurs de Pixel Potes : fond sombre, notre logo, plus de logo Mojang ni de renard.",
+      "L'icône Pixel Potes s'affiche dans la barre des tâches dès le lancement du jeu.",
+      "Le serveur Pixel Potes apparaît tout seul dans la liste des serveurs du jeu.",
+      "Le bandeau de mise à jour affiche la bonne version."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "titre": "Launcher 2.0 : tout nouveau look",
     "mods": [
       "Launcher 2.0"
