@@ -130,7 +130,7 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                     let mut ouvert = false;
                     let c0 = installation::Chemins { racine: racine_jeu.clone() };
                     let mut tours = 0u32;
-                    while debut.elapsed().as_secs() < 180 {
+                    while debut.elapsed().as_secs() < 45 {
                         if fenetres::surveiller(pid) {
                             ouvert = true;
                             break;
@@ -147,6 +147,33 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                             }
                         }
                         std::thread::sleep(std::time::Duration::from_millis(40));
+                    }
+                    // Toujours pas de jeu au bout de 45 s : Prism affiche sans doute un message (Java, compte,
+                    // téléchargement…). On arrête de le cacher et le launcher réapparaît pour expliquer.
+                    if !ouvert && installation::dernier_plantage(&c0, lancement_ms).is_none() {
+                        fenetres::montrer_prism(pid);
+                        if let Some(f) = app3.get_webview_window("main") {
+                            let _ = f.show();
+                            let _ = f.set_focus();
+                        }
+                        let _ = app3.emit("bloque", "");
+                        // On attend encore que le jeu s'ouvre (sans plus rien cacher)
+                        while debut.elapsed().as_secs() < 600 {
+                            if fenetres::jeu_ouvert() {
+                                ouvert = true;
+                                if let Some(f) = app3.get_webview_window("main") {
+                                    let _ = f.hide();
+                                }
+                                break;
+                            }
+                            if installation::dernier_plantage(&c0, lancement_ms).is_some() {
+                                break;
+                            }
+                            std::thread::sleep(std::time::Duration::from_millis(500));
+                        }
+                        if !ouvert && installation::dernier_plantage(&c0, lancement_ms).is_none() {
+                            return; // le launcher reste ouvert, on ne ferme rien
+                        }
                     }
                     // Le launcher reste caché pendant la partie, puis regarde si le jeu a planté
                     if ouvert {

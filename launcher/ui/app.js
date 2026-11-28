@@ -513,6 +513,13 @@ async function fermerPlantage() {
   $('plantage').hidden = true;
   if (plantageActuel) await sauverReglages({ vu_plantage: plantageActuel.date_ms });
 }
+// Le jeu ne s'est pas ouvert au bout de 45 s : Prism est remontré, avec son message
+listen('bloque', () => {
+  $('progression').hidden = true;
+  message('⚠ Le jeu ne s\'est pas ouvert. La fenêtre de Prism est maintenant visible : lis son message '
+    + '(connexion au compte, Java…). Si rien ne s\'affiche, essaie ⚙ → Réparer.');
+  boutonJouer(true, 'Jouer');
+});
 listen('plantage', (ev) => {
   $('progression').hidden = true;
   montrerPlantage(ev.payload);

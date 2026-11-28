@@ -4,7 +4,7 @@
 mod imp {
     use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetWindowTextW, GetWindowThreadProcessId, IsWindowVisible, ShowWindow, SW_HIDE,
+        EnumWindows, GetWindowTextW, GetWindowThreadProcessId, IsWindowVisible, ShowWindow, SW_HIDE, SW_SHOW,
     };
 
     struct Fenetre {
@@ -33,6 +33,33 @@ mod imp {
             EnumWindows(Some(rappel), &mut liste as *mut Vec<Fenetre> as LPARAM);
         }
         liste
+    }
+
+    unsafe extern "system" fn rappel_toutes(hwnd: HWND, donnees: LPARAM) -> BOOL {
+        let liste = &mut *(donnees as *mut Vec<Fenetre>);
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, &mut pid);
+        let mut tampon = [0u16; 256];
+        let n = GetWindowTextW(hwnd, tampon.as_mut_ptr(), tampon.len() as i32);
+        let titre = String::from_utf16_lossy(&tampon[..n.max(0) as usize]);
+        liste.push(Fenetre { hwnd, _pid: pid, titre });
+        1
+    }
+
+    /// Le jeu ne s'ouvre pas : on remontre les fenêtres de Prism (même cachées) pour voir son message.
+    pub fn montrer_prism(pid_prism: u32) {
+        let mut liste: Vec<Fenetre> = Vec::new();
+        unsafe {
+            EnumWindows(Some(rappel_toutes), &mut liste as *mut Vec<Fenetre> as LPARAM);
+        }
+        for f in liste {
+            let titre = f.titre.to_lowercase();
+            if (f._pid == pid_prism || titre.contains("prism launcher")) && !f.titre.is_empty() {
+                unsafe {
+                    ShowWindow(f.hwnd, SW_SHOW);
+                }
+            }
+        }
     }
 
     /// La fenêtre du jeu est-elle ouverte ?
@@ -82,4 +109,4 @@ mod imp {
     }
 }
 
-pub use imp::{jeu_ouvert, surveiller};
+pub use imp::{jeu_ouvert, montrer_prism, surveiller};
