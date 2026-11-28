@@ -586,7 +586,7 @@ pub fn reparer(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mut dyn 
 }
 
 /// Dernier rapport de plantage du jeu plus récent que `depuis_ms` (date en millisecondes).
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, Clone)]
 pub struct Plantage {
     pub fichier: String,
     pub date_ms: u128,
