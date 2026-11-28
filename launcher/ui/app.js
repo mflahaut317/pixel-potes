@@ -34,7 +34,7 @@ async function majServeur() {
   $('version-jeu').textContent = e.en_ligne && e.version ? 'Minecraft ' + e.version : 'Minecraft –';
   const barres = !e.en_ligne ? 0 : e.ping_ms < 60 ? 4 : e.ping_ms < 120 ? 3 : e.ping_ms < 250 ? 2 : 1;
   document.querySelectorAll('#signal i').forEach((b, i) => b.classList.toggle('allume', i < barres));
-  $('ping').textContent = e.en_ligne ? `${e.ping_ms} ms` : '';
+  $('ping').textContent = e.en_ligne ? `${e.ping_ms} ms${e.local ? ' · en direct (maison)' : ''}` : '';
 }
 
 // ---------- Nouveautés : écrites à la main sur le site, sinon l'historique du pack ----------

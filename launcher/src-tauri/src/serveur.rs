@@ -13,6 +13,8 @@ pub struct Etat {
     pub noms: Vec<String>,
     pub version: String,
     pub ping_ms: u128,
+    /// Connecté en direct sur le réseau de la maison (sans tunnel)
+    pub local: bool,
 }
 
 fn ecrire_varint(mut v: u32, sortie: &mut Vec<u8>) {
@@ -112,5 +114,6 @@ fn essayer(hote: &str, port: u16) -> std::io::Result<Etat> {
         noms,
         version: v["version"]["name"].as_str().unwrap_or("").to_string(),
         ping_ms,
+        local: false,
     })
 }

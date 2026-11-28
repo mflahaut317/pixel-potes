@@ -9,6 +9,22 @@ use tauri::{Emitter, Manager};
 
 const HOTE: &str = "dedication-rubbish.tun.ply.gg";
 const PORT: u16 = 25565;
+/// À la maison (même réseau que le serveur), on passe en direct, sans le tunnel playit.gg.
+const HOTE_LOCAL: &str = "minecraft.local";
+
+/// Le serveur est-il joignable directement sur le réseau de la maison ?
+fn serveur_local() -> bool {
+    use std::net::{TcpStream, ToSocketAddrs};
+    let Ok(adresses) = (HOTE_LOCAL, PORT).to_socket_addrs() else { return false };
+    adresses
+        .take(2)
+        .any(|a| TcpStream::connect_timeout(&a, std::time::Duration::from_millis(400)).is_ok())
+}
+
+/// Adresse à utiliser : directe à la maison, sinon le tunnel.
+fn adresse() -> (&'static str, bool) {
+    if serveur_local() { (HOTE_LOCAL, true) } else { (HOTE, false) }
+}
 
 #[derive(Serialize, Clone)]
 struct Progression {
@@ -18,7 +34,12 @@ struct Progression {
 
 #[tauri::command]
 async fn etat_serveur() -> serveur::Etat {
-    tauri::async_runtime::spawn_blocking(|| serveur::interroger(HOTE, PORT))
+    tauri::async_runtime::spawn_blocking(|| {
+        let (hote, local) = adresse();
+        let mut etat = serveur::interroger(hote, PORT);
+        etat.local = local;
+        etat
+    })
         .await
         .unwrap_or_default()
 }
@@ -46,7 +67,7 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                 let _ = app2.emit("progression", Progression { texte: texte.to_string(), pourcent });
             }
         };
-        let serveur = format!("{HOTE}:{PORT}");
+        let serveur = format!("{}:{PORT}", adresse().0);
         let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
         match resultat {
             Ok(installation::Issue::Lance) => {
