@@ -20,5 +20,7 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_Wind
 
 [profile.release]
 opt-level = "s"
-lto = true
+# Pas de LTO : compilation bien plus rapide (l'installateur grossit à peine)
+lto = false
+codegen-units = 16
 strip = true
