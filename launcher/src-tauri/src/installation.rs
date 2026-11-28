@@ -437,6 +437,9 @@ fn fusionner(source: &Path, cible: &Path) {
         let vers = cible.join(&nom);
         if de.is_dir() {
             fusionner(&de, &vers);
+        } else if nom.to_string_lossy().starts_with("mw$") && nom.to_string_lossy().ends_with(".txt") && vers.exists() {
+            // Points de passage Xaero : on réunit les deux listes au lieu d'en garder une seule
+            reunir_points(&de, &vers);
         } else {
             let plus_recent = match (fs::metadata(&de).and_then(|m| m.modified()), fs::metadata(&vers).and_then(|m| m.modified())) {
                 (Ok(a), Ok(b)) => a > b,
@@ -448,6 +451,24 @@ fn fusionner(source: &Path, cible: &Path) {
             }
         }
     }
+}
+
+/// Réunit deux fichiers de points de passage : toutes les lignes des deux, sans doublon (un point par ligne).
+fn reunir_points(source: &Path, cible: &Path) {
+    let (Ok(a), Ok(b)) = (fs::read_to_string(cible), fs::read_to_string(source)) else { return };
+    let mut vues = std::collections::HashSet::new();
+    let mut lignes = Vec::new();
+    for l in a.lines().chain(b.lines()) {
+        if l.trim().is_empty() {
+            continue;
+        }
+        // un même point (même nom et mêmes coordonnées) n'est gardé qu'une fois
+        let cle: String = l.split(':').take(5).collect::<Vec<_>>().join(":");
+        if vues.insert(cle) {
+            lignes.push(l.to_string());
+        }
+    }
+    let _ = fs::write(cible, lignes.join("\n") + "\n");
 }
 
 fn jonction(lien: &Path, cible: &Path) {
