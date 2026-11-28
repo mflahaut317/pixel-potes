@@ -21,9 +21,41 @@ fn serveur_local() -> bool {
         .any(|a| TcpStream::connect_timeout(&a, std::time::Duration::from_millis(400)).is_ok())
 }
 
-/// Adresse à utiliser : directe à la maison, sinon le tunnel.
-fn adresse() -> (&'static str, bool) {
-    if serveur_local() { (HOTE_LOCAL, true) } else { (HOTE, false) }
+/// Adresses IPv6 directes du serveur (câble, Wi-Fi), lues sur GitHub pour pouvoir changer sans nouvelle version.
+fn adresses_directes() -> Vec<String> {
+    let defaut = vec![
+        "2a01:e0a:a04:25f0:d65d:64ff:fe66:2c89".to_string(),
+        "2a01:e0a:a04:25f0:dac0:a6ff:fe81:4501".to_string(),
+    ];
+    ureq::get("https://raw.githubusercontent.com/mflahaut317/pixel-potes/main/site/serveur.json")
+        .timeout(std::time::Duration::from_secs(3))
+        .call()
+        .ok()
+        .and_then(|r| r.into_string().ok())
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| {
+            v["directs"].as_array().map(|l| l.iter().filter_map(|x| x.as_str().map(String::from)).collect::<Vec<_>>())
+        })
+        .filter(|l| !l.is_empty())
+        .unwrap_or(defaut)
+}
+
+/// Adresse pour rejoindre le serveur, de la plus rapide à la plus sûre :
+/// 1. à la maison, en direct ; 2. en IPv6 direct (sans relais) si ta box le permet ; 3. le tunnel playit.gg.
+fn adresse_de_jeu() -> String {
+    use std::net::{SocketAddr, TcpStream};
+    if serveur_local() {
+        return format!("{HOTE_LOCAL}:{PORT}");
+    }
+    for ip in adresses_directes() {
+        if let Ok(ip) = ip.parse::<std::net::Ipv6Addr>() {
+            let a = SocketAddr::from((ip, PORT));
+            if TcpStream::connect_timeout(&a, std::time::Duration::from_millis(1200)).is_ok() {
+                return format!("[{ip}]:{PORT}");
+            }
+        }
+    }
+    format!("{HOTE}:{PORT}")
 }
 
 #[derive(Serialize, Clone)]
@@ -72,7 +104,8 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                 let _ = app2.emit("progression", Progression { texte: texte.to_string(), pourcent });
             }
         };
-        let serveur = format!("{}:{PORT}", adresse().0);
+        etape("Recherche du chemin le plus rapide vers le serveur…", 0.0);
+        let serveur = adresse_de_jeu();
         let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
         match resultat {
             Ok(installation::Issue::Lance) => {
