@@ -244,6 +244,23 @@ fn ouvrir_dossier(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Compte Minecraft connecté (nom + uuid), ou rien si personne ne s'est encore connecté.
+#[tauri::command]
+fn profil(app: tauri::AppHandle) -> Option<installation::Profil> {
+    let chemins = installation::Chemins { racine: racine(&app).ok()? };
+    installation::profil(&chemins)
+}
+
+/// Ouvre une page web dans le navigateur (seulement nos propres adresses).
+#[tauri::command]
+fn ouvrir_lien(url: String) -> Result<(), String> {
+    if !url.starts_with("https://mflahaut317.github.io/") {
+        return Err("Adresse refusée".into());
+    }
+    std::process::Command::new("explorer").arg(url).spawn().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 /// Mise à jour du launcher : télécharge le nouvel installateur, le lance (mode rapide) et ferme le launcher.
 #[tauri::command]
 async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
@@ -287,7 +304,7 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
 fn main() {
     discord::demarrer();
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports])
+        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages, reparer, dernier_plantage, ouvrir_rapports, profil, ouvrir_lien])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer Pixel Potes");
 }

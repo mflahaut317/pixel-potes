@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-11-28",
+    "titre": "Nouveau look pour le launcher",
+    "mods": [
+      "Launcher 1.7"
+    ],
+    "details": [
+      "Tout nouveau design : barre latérale, grand titre, boutons arrondis, fenêtre sans bordure.",
+      "Ton pseudo et ta tête Minecraft s'affichent en haut à droite.",
+      "Pages séparées pour l'accueil, les nouveautés et les paramètres.",
+      "Bouton « Liste des mods » pour voir tout ce qu'il y a dans le pack.",
+      "La progression du lancement s'affiche dans une pastille en haut."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "titre": "Launcher : réparation et plantages",
     "mods": [
       "Launcher 1.4"

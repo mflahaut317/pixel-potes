@@ -526,6 +526,21 @@ fn importer_cartes(c: &Chemins, jeu_source: &Path) {
     }
 }
 
+/// Le compte Minecraft connecté dans Prism (pour l'afficher dans le launcher).
+#[derive(serde::Serialize)]
+pub struct Profil { pub nom: String, pub uuid: String }
+
+pub fn profil(c: &Chemins) -> Option<Profil> {
+    let texte = fs::read_to_string(c.prism_dir().join("accounts.json")).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&texte).ok()?;
+    let comptes = v["accounts"].as_array()?;
+    // le compte actif, sinon le premier
+    let compte = comptes.iter().find(|a| a["active"].as_bool() == Some(true)).or(comptes.first())?;
+    let nom = compte["profile"]["name"].as_str()?.to_string();
+    let uuid = compte["profile"]["id"].as_str().unwrap_or("").to_string();
+    Some(Profil { nom, uuid })
+}
+
 /// Un compte Microsoft est-il déjà connecté dans Prism ?
 fn compte_connecte(c: &Chemins) -> bool {
     fs::read_to_string(c.prism_dir().join("accounts.json"))
