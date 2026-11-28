@@ -293,8 +293,8 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
 /// un thème « pixelpotes » (logo, icône, fond sombre, sans le renard ni le logo Mojang) choisi dans config/fml.toml.
 fn ecran_de_chargement(c: &Chemins) {
     let config = c.jeu_dir().join("config");
-    // NeoForge cherche ses thèmes dans « fml-loadingscreen » : on le pose dans config/ et à la racine du jeu
-    for dossier in [config.join("fml-loadingscreen"), c.jeu_dir().join("fml-loadingscreen")] {
+    // NeoForge cherche les thèmes dans config/fml (theme-<nom>.json et ses images à côté)
+    for dossier in [config.join("fml")] {
         let _ = fs::create_dir_all(&dossier);
         let _ = fs::write(dossier.join("theme-pixelpotes.json"), include_bytes!("../ressources/theme-pixelpotes.json"));
         let _ = fs::write(dossier.join("pixelpotes-logo.png"), include_bytes!("../ressources/chargement-logo.png"));
