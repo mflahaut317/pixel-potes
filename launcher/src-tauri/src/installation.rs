@@ -283,34 +283,45 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
     );
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
     regler_option(c, "fullscreen", if affichage.mode == "plein_ecran" { "true" } else { "false" })?;
-    sans_fenetre_de_chargement(c);
+    ecran_de_chargement(c);
     // Fond sombre derrière le logo Pixel Potes de l'écran de chargement (au lieu du rouge Mojang)
     regler_option(c, "darkMojangStudiosBackground", "true")?;
     Ok(())
 }
 
-/// Garde la fenêtre de chargement anticipée de NeoForge (config/fml.toml) : les versions 2.0.5 et 2.0.6 l'avaient
-/// coupée à cause d'un plantage FancyMenu, maintenant corrigé par le mod Pixel Potes (1.3.3).
-fn sans_fenetre_de_chargement(c: &Chemins) {
-    let dossier = c.jeu_dir().join("config");
-    let chemin = dossier.join("fml.toml");
+/// Écran de chargement NeoForge (celui qui s'affiche avant les mods) aux couleurs de Pixel Potes :
+/// un thème « pixelpotes » (logo, icône, fond sombre, sans le renard ni le logo Mojang) choisi dans config/fml.toml.
+fn ecran_de_chargement(c: &Chemins) {
+    let config = c.jeu_dir().join("config");
+    // NeoForge cherche ses thèmes dans « fml-loadingscreen » : on le pose dans config/ et à la racine du jeu
+    for dossier in [config.join("fml-loadingscreen"), c.jeu_dir().join("fml-loadingscreen")] {
+        let _ = fs::create_dir_all(&dossier);
+        let _ = fs::write(dossier.join("theme-pixelpotes.json"), include_bytes!("../ressources/theme-pixelpotes.json"));
+        let _ = fs::write(dossier.join("pixelpotes-logo.png"), include_bytes!("../ressources/chargement-logo.png"));
+        let _ = fs::write(dossier.join("pixelpotes-icone.png"), include_bytes!("../ressources/chargement-icone.png"));
+    }
+    let chemin = config.join("fml.toml");
     let contenu = fs::read_to_string(&chemin).unwrap_or_default();
-    let mut trouve = false;
+    let reglages = [("earlyWindowControl", "true"), ("earlyLoadingScreenTheme", "\"pixelpotes\"")];
+    let mut vus = [false; 2];
     let mut lignes: Vec<String> = contenu
         .lines()
         .map(|l| {
-            if l.trim_start().starts_with("earlyWindowControl") {
-                trouve = true;
-                "earlyWindowControl = true".to_string()
-            } else {
-                l.to_string()
+            for (n, (cle, valeur)) in reglages.iter().enumerate() {
+                if l.trim_start().starts_with(cle) && l.trim_start()[cle.len()..].trim_start().starts_with('=') {
+                    vus[n] = true;
+                    return format!("{cle} = {valeur}");
+                }
             }
+            l.to_string()
         })
         .collect();
-    if !trouve {
-        lignes.insert(0, "earlyWindowControl = true".to_string());
+    for (n, (cle, valeur)) in reglages.iter().enumerate() {
+        if !vus[n] {
+            lignes.insert(0, format!("{cle} = {valeur}"));
+        }
     }
-    let _ = fs::create_dir_all(&dossier);
+    let _ = fs::create_dir_all(&config);
     let _ = fs::write(&chemin, lignes.join("\n") + "\n");
 }
 

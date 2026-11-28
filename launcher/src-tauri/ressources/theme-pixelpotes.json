@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "extends": "builtin:default",
+  "windowIcon": "pixelpotes-icone.png",
+  "colorScheme": {
+    "screenBackground": "#0b0e13",
+    "text": "#ffffff",
+    "memoryLowColor": "#5bd16b",
+    "memoryHighColor": "#f2c94c"
+  },
+  "loadingScreen": {
+    "mojangLogo": {
+      "visible": false
+    },
+    "decoration": {
+      "fox": {
+        "visible": false
+      },
+      "pixelpotes": {
+        "type": "image",
+        "texture": {
+          "resource": "pixelpotes-logo.png",
+          "scaling": {
+            "type": "stretch",
+            "width": 1024,
+            "height": 256,
+            "linearScaling": true
+          }
+        },
+        "visible": true,
+        "maintainAspectRatio": true,
+        "top": 80.0,
+        "left": 220.0,
+        "right": 220.0,
+        "centerHorizontally": false,
+        "centerVertically": false,
+        "font": "default"
+      }
+    }
+  }
+}
