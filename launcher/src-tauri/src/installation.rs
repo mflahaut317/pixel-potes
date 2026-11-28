@@ -284,6 +284,8 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
     regler_option(c, "fullscreen", if affichage.mode == "plein_ecran" { "true" } else { "false" })?;
     sans_fenetre_de_chargement(c);
+    // Fond sombre derrière le logo Pixel Potes de l'écran de chargement (au lieu du rouge Mojang)
+    regler_option(c, "darkMojangStudiosBackground", "true")?;
     Ok(())
 }
 
