@@ -20,12 +20,49 @@ $('fermer').addEventListener('click', () => fenetre.close());
 function allerA(page) {
   document.querySelectorAll('.cote [data-page]').forEach((b) => b.classList.toggle('actif', b.dataset.page === page));
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('actif', p.id === 'page-' + page));
-  if (page === 'parametres') chargerSources();
   if (page === 'profil') majPageProfil();
+  fermerMenu();
 }
 document.querySelectorAll('.cote [data-page]').forEach((b) => b.addEventListener('click', () => allerA(b.dataset.page)));
 $('dossier-cote').addEventListener('click', () => invoke('ouvrir_dossier').catch(() => { }));
 $('site').addEventListener('click', () => invoke('ouvrir_lien', { url: SITE }).catch(() => { }));
+let lienDiscord = '';
+$('discord').addEventListener('click', () => lienDiscord && invoke('ouvrir_lien', { url: lienDiscord }).catch(() => { }));
+
+// ---------- Menu du compte (en haut à droite) ----------
+function fermerMenu() {
+  $('menu-profil').hidden = true;
+  $('profil').classList.remove('ouvert');
+}
+$('profil').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const ouvrir = $('menu-profil').hidden;
+  if (ouvrir) majStats();
+  $('menu-profil').hidden = !ouvrir;
+  $('profil').classList.toggle('ouvert', ouvrir);
+});
+$('menu-profil').addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', fermerMenu);
+$('menu-voir-profil').addEventListener('click', () => allerA('profil'));
+$('menu-skin').addEventListener('click', () => { $('changer-skin').click(); fermerMenu(); });
+$('menu-dossier').addEventListener('click', () => { invoke('ouvrir_dossier').catch(() => { }); fermerMenu(); });
+
+// ---------- Paramètres (tiroir à droite) ----------
+function ouvrirTiroir() {
+  fermerMenu();
+  chargerSources();
+  $('tiroir').hidden = false;
+  $('voile-tiroir').hidden = false;
+}
+function fermerTiroir() {
+  $('tiroir').hidden = true;
+  $('voile-tiroir').hidden = true;
+}
+$('regler').addEventListener('click', ouvrirTiroir);
+$('fermer-tiroir').addEventListener('click', fermerTiroir);
+$('voile-tiroir').addEventListener('click', fermerTiroir);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fermerTiroir(); fermerMenu(); } });
+$('auto').addEventListener('change', () => sauverReglages({ auto: $('auto').checked }));
 
 // ---------- Profil Minecraft (compte connecté dans Prism) ----------
 async function majProfil() {
@@ -34,14 +71,15 @@ async function majProfil() {
   if (p && p.nom) {
     const id = encodeURIComponent(p.uuid || p.nom);
     $('profil-nom').textContent = p.nom;
-    $('profil').hidden = false;
-    $('tete').src = `https://mc-heads.net/avatar/${id}/60`;
+    $('menu-nom').textContent = p.nom;
+    $('tete').src = $('menu-tete').src = `https://mc-heads.net/avatar/${id}/64`;
     $('info-pseudo').textContent = p.nom;
     $('skin').src = `https://mc-heads.net/body/${id}/220`;
     $('skin').hidden = false;
   } else {
-    $('profil').hidden = true;
-    $('tete').src = 'logo.png';
+    $('profil-nom').textContent = 'Mon compte';
+    $('menu-nom').textContent = 'Pas encore connecté';
+    $('tete').src = $('menu-tete').src = 'logo.png';
     $('info-pseudo').textContent = 'Pas encore connecté';
     $('skin').hidden = true;
   }
@@ -52,10 +90,19 @@ function duree(s) {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
 }
-async function majPageProfil() {
-  majProfil();
+async function majStats() {
   let s = {};
   try { s = (await invoke('statistiques')) || {}; } catch (e) { }
+  $('menu-temps').textContent = '⏱ ' + duree(s.temps_s || 0) + ' de jeu';
+  $('menu-parties').textContent = '▶ ' + (s.parties || 0) + ' partie' + ((s.parties || 0) > 1 ? 's' : '');
+  $('derniere-partie').textContent = s.derniere_ms
+    ? new Date(s.derniere_ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+    : 'Jamais';
+  return s;
+}
+async function majPageProfil() {
+  majProfil();
+  const s = await majStats();
   const jour = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   $('info-arrivee').textContent = s.premier_ms ? jour(s.premier_ms) : '–';
   $('info-temps').textContent = duree(s.temps_s || 0);
@@ -70,18 +117,16 @@ async function majServeur() {
   let e = { en_ligne: false };
   try { e = await invoke('etat_serveur'); } catch (err) { }
   $('point').className = 'point ' + (e.en_ligne ? 'on' : 'off');
-  $('etat-texte').textContent = e.en_ligne
-    ? 'En ligne' + (e.version ? ' · ' + e.version : '')
-    : 'Serveur hors ligne';
-  $('nb-joueurs').textContent = e.en_ligne
-    ? (e.joueurs === 0 ? 'Personne' : `${e.joueurs} joueur${e.joueurs > 1 ? 's' : ''}`)
-    : '–';
+  $('nb-joueurs').textContent = e.en_ligne ? `${e.joueurs} en jeu` : 'Hors ligne';
+  $('point-jouer').className = $('point').className;
+  $('nb-jouer').textContent = e.en_ligne ? e.joueurs : '–';
+  $('bloc-joueurs').title = e.en_ligne ? 'Joueurs connectés' + (e.version ? ' · Minecraft ' + e.version : '') : 'Serveur hors ligne';
   $('ping').textContent = e.en_ligne ? `${e.ping_ms} ms` : '';
   $('pastille-serveur').title = e.local ? 'Ping vu par les potes (toi, tu joues en direct depuis la maison)' : '';
   const noms = $('noms');
   noms.innerHTML = '';
   for (const n of (e.noms || [])) {
-    const t = element('div', 'tete');
+    const t = element('div', 'joueur');
     const img = document.createElement('img');
     img.src = `https://mc-heads.net/avatar/${encodeURIComponent(n)}/48`;
     img.alt = '';
@@ -107,12 +152,43 @@ function carte(date, titre, i) {
   c.appendChild(t);
   return c;
 }
+// Les 3 dernières nouveautés en grandes cartes sur l'accueil (image facultative : champ « image » dans nouveautes.json)
+const DEGRADES = [
+  'linear-gradient(135deg,#5bd16b,#1d4a2a)', 'linear-gradient(135deg,#f2c94c,#5a3d1c)',
+  'linear-gradient(135deg,#56a0ff,#1c2f5a)', 'linear-gradient(135deg,#ff6b6b,#4a1d2e)',
+];
+function apercuNouveautes(entrees) {
+  const zone = $('apercu-nouveautes');
+  zone.innerHTML = '';
+  entrees.slice(0, 3).forEach((n, i) => {
+    const c = element('button', 'carte-image');
+    const img = element('div', 'img');
+    img.style.background = n.image ? `center / cover no-repeat url("${adresseMedia(n.image)}")` : DEGRADES[i % DEGRADES.length];
+    c.appendChild(img);
+    c.appendChild(element('div', 'ombre'));
+    const contenu = element('div', 'contenu');
+    contenu.appendChild(element('b', '', n.titre));
+    const auteur = element('div', 'auteur');
+    const tete = document.createElement('img');
+    tete.src = 'https://mc-heads.net/avatar/' + encodeURIComponent(n.auteur || 'Maxence') + '/32';
+    auteur.appendChild(tete);
+    auteur.appendChild(document.createTextNode(n.auteur || 'Maxence'));
+    auteur.appendChild(element('span', 'doux', new Date(n.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })));
+    contenu.appendChild(auteur);
+    c.appendChild(contenu);
+    c.addEventListener('click', () => allerA('nouveautes'));
+    zone.appendChild(c);
+  });
+}
+$('voir-nouveautes').addEventListener('click', () => allerA('nouveautes'));
+
 async function majNouveautes() {
   const liste = $('nouveautes');
   try {
     const r = await fetch(SITE_BRUT + 'nouveautes.json', { cache: 'no-store' });
     if (!r.ok) throw new Error('absent');
     const entrees = await r.json();
+    apercuNouveautes(entrees);
     liste.innerHTML = '';
     entrees.forEach((n, i) => {
       const c = carte(n.date, n.titre, i);
@@ -139,6 +215,7 @@ async function historiquePack(liste) {
     const commits = await r.json();
     liste.innerHTML = '';
     commits.forEach((c, i) => liste.appendChild(carte(c.commit.author.date, c.commit.message.split('\n')[0], i)));
+    apercuNouveautes(commits.map((c) => ({ date: c.commit.author.date, titre: c.commit.message.split('\n')[0] })));
   } catch (err) {
     liste.innerHTML = '<div class="vide">Nouveautés indisponibles (pas d\'Internet ?).</div>';
   }
@@ -230,32 +307,6 @@ function sauverAffichage() {
 })();
 ['mode', 'largeur', 'hauteur'].forEach((id) => $(id).addEventListener('change', sauverAffichage));
 
-// ---------- Réglages rapides (bouton RÉGLER) ----------
-function afficherRamRapide() {
-  const go = $('ram-rapide').value / 1024;
-  $('ram-rapide-valeur').textContent = (Number.isInteger(go) ? go : go.toFixed(1).replace('.', ',')) + ' Go'
-    + (go > 6 ? ' · trop de mémoire peut faire saccader le jeu' : '');
-}
-$('ram-rapide').addEventListener('input', afficherRamRapide);
-$('regler').addEventListener('click', async () => {
-  const r = await lireReglages();
-  $('ram-rapide').max = $('ram').max;
-  $('ram-rapide').value = $('ram').value;
-  $('rapide-plein').checked = $('mode').value === 'plein_ecran';
-  $('rapide-auto').checked = r.auto !== false;
-  afficherRamRapide();
-  $('fenetre-rapide').hidden = false;
-});
-$('appliquer-rapide').addEventListener('click', async () => {
-  $('ram').value = $('ram-rapide').value;
-  afficherRam();
-  if ($('rapide-plein').checked) $('mode').value = 'plein_ecran';
-  else if ($('mode').value === 'plein_ecran') $('mode').value = 'fenetre';
-  $('taille').style.display = $('mode').value === 'fenetre' ? '' : 'none';
-  await sauverReglages({ ram: parseInt($('ram').value, 10), affichage: lireAffichage(), auto: $('rapide-auto').checked });
-  $('fenetre-rapide').hidden = true;
-});
-
 // ---------- Import des réglages d'un autre Minecraft ----------
 let sourcesChargees = false;
 async function chargerSources() {
@@ -298,6 +349,7 @@ function progression(texte, pourcent, rouet = true) {
   $('progression').hidden = false;
   $('progression-texte').textContent = texte;
   $('progression-pourcent').textContent = pourcent === null ? '' : pourcent + ' %';
+  $('barre').style.width = (pourcent === null ? 100 : pourcent) + '%';
   document.querySelector('#progression .rouet').hidden = !rouet;
 }
 function message(texte) {
@@ -345,7 +397,7 @@ $('jouer').addEventListener('click', async () => {
     $('banniere').hidden = false;
     return;
   }
-  boutonJouer(false, 'LANCEMENT…');
+  boutonJouer(false, 'Lancement…');
   message('');
   progression('Préparation…', 0);
   try {
@@ -357,13 +409,12 @@ $('jouer').addEventListener('click', async () => {
       message('Première fois : dans la fenêtre Prism, clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism, puis reclique sur JOUER.');
     } else {
       progression('Le jeu démarre… Bon jeu !', null, false);
-      $('profil-sous').textContent = 'En jeu';
     }
   } catch (err) {
     $('progression').hidden = true;
     message('⚠ ' + err);
   }
-  setTimeout(() => { boutonJouer(true, 'JOUER'); majProfil(); }, 5000);
+  setTimeout(() => { boutonJouer(true, 'Jouer'); majProfil(); }, 5000);
 });
 
 // ---------- Mise à jour du launcher ----------
@@ -379,7 +430,7 @@ async function verifierMiseAJour() {
   let actuelle = '';
   try { actuelle = await window.__TAURI__.app.getVersion(); } catch (e) { return; }
   $('version').textContent = 'Pixel Potes ' + actuelle;
-  $('puce-version').textContent = '● SURVIE · V' + actuelle;
+  $('version-titre').textContent = 'v ' + actuelle;
   try {
     // Directement la publication GitHub (pas de cache) : la version est écrite dans sa description
     const r = await fetch('https://api.github.com/repos/mflahaut317/pixel-potes/releases/tags/launcher', { cache: 'no-store' });
@@ -489,7 +540,9 @@ async function appliquerTheme() {
   if (c.texte) racine.setProperty('--texte', c.texte);
   if (c.doux) racine.setProperty('--doux', c.doux);
   if (c.fond) racine.setProperty('--fond', c.fond);
-  if (t.nom) $('nom').textContent = t.nom.toUpperCase();
+  if (t.nom) $('nom').textContent = t.nom;
+  lienDiscord = t.discord || '';
+  $('discord').hidden = !lienDiscord;
   if (t.sous_titre) $('sous-titre').textContent = t.sous_titre;
   $('annonce').textContent = t.message || '';
   $('annonce').hidden = !t.message;
@@ -563,6 +616,8 @@ majEvenements();
 setInterval(majEvenements, 5 * 60 * 1000);
 setInterval(compteARebours, 1000);
 majProfil();
+majStats();
+lireReglages().then((r) => { $('auto').checked = r.auto !== false; });
 majServeur();
 setInterval(majServeur, 20000);
 majNouveautes();

@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-11-28",
+    "titre": "Launcher 2.0 : tout nouveau look",
+    "mods": [
+      "Launcher 2.0"
+    ],
+    "details": [
+      "Nouvelle page d'accueil : gros bouton Jouer, joueurs connectés, dernière partie et les 3 dernières nouveautés en cartes.",
+      "Ton compte en haut à droite : pseudo, tête, temps de jeu, changer de skin.",
+      "Les paramètres s'ouvrent dans un panneau à droite (bouton ⚙).",
+      "Menu latéral simplifié : Accueil, Nouveautés, Événements, et le dossier du jeu en bas."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "titre": "Les soirées événements arrivent !",
     "mods": [
       "Événements 1.0",

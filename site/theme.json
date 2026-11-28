@@ -1,5 +1,5 @@
 {
-  "nom": "PIXEL POTES",
+  "nom": "Pixel Potes",
   "sous_titre": "La survie entre potes",
   "message": "",
   "couleurs": {
@@ -12,5 +12,8 @@
   },
   "fond_image": "",
   "fond_video": "",
-  "fond_assombrir": 0.55
+  "fond_assombrir": 0.55,
+  "fond": "#070a10",
+  "carte": "rgba(22, 25, 34, 0.72)",
+  "discord": ""
 }

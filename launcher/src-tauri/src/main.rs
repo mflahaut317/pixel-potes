@@ -289,7 +289,8 @@ fn profil(app: tauri::AppHandle) -> Option<installation::Profil> {
 /// Ouvre une page web dans le navigateur (seulement nos propres adresses).
 #[tauri::command]
 fn ouvrir_lien(url: String) -> Result<(), String> {
-    if !url.starts_with("https://mflahaut317.github.io/") && !url.starts_with("https://www.minecraft.net/") {
+    if !url.starts_with("https://mflahaut317.github.io/") && !url.starts_with("https://www.minecraft.net/")
+        && !url.starts_with("https://discord.gg/") && !url.starts_with("https://discord.com/") {
         return Err("Adresse refusée".into());
     }
     std::process::Command::new("explorer").arg(url).spawn().map_err(|e| e.to_string())?;
