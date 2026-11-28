@@ -82,7 +82,22 @@ fn essayer(hote: &str, port: u16) -> std::io::Result<Etat> {
     }
     let mut json = vec![0u8; taille];
     flux.read_exact(&mut json)?;
-    let ping_ms = debut.elapsed().as_millis();
+    let total_ms = debut.elapsed().as_millis();
+
+    // Vrai ping : un aller-retour « ping / pong » sur la connexion déjà ouverte
+    // (le temps ci-dessus compte aussi l'ouverture de la connexion et la préparation de la réponse).
+    let ping_ms = (|| -> std::io::Result<u128> {
+        let mut ping = vec![1u8];
+        ping.extend_from_slice(&0x5049_5845_4cu64.to_be_bytes());
+        let depart = Instant::now();
+        flux.write_all(&paquet(&ping))?;
+        let _longueur = lire_varint(&mut flux)?;
+        let _id = lire_varint(&mut flux)?;
+        let mut pong = [0u8; 8];
+        flux.read_exact(&mut pong)?;
+        Ok(depart.elapsed().as_millis())
+    })()
+    .unwrap_or(total_ms);
 
     let v: serde_json::Value = serde_json::from_slice(&json)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;

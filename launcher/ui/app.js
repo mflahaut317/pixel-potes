@@ -229,7 +229,8 @@ function plusRecente(a, b) {
   }
   return false;
 }
-(async function verifierMiseAJour() {
+async function verifierMiseAJour() {
+  if (miseAJourEnCours) return;
   let actuelle = '';
   try { actuelle = await window.__TAURI__.app.getVersion(); } catch (e) { return; }
   $('version').textContent = 'Pixel Potes ' + actuelle;
@@ -240,8 +241,10 @@ function plusRecente(a, b) {
       $('banniere-texte').textContent = `La version ${version} du launcher est disponible (tu as la ${actuelle}).`;
       $('banniere').hidden = false;
     }
-  } catch (e) { /* pas d'Internet : on réessaiera au prochain lancement */ }
-})();
+  } catch (e) { /* pas d'Internet : on réessaiera plus tard */ }
+}
+verifierMiseAJour();
+setInterval(verifierMiseAJour, 10 * 60 * 1000); // et toutes les 10 minutes
 
 $('maj').addEventListener('click', async () => {
   miseAJourEnCours = true;
