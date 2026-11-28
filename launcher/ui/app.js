@@ -3,24 +3,38 @@ const { listen } = window.__TAURI__.event;
 const $ = (id) => document.getElementById(id);
 
 // ---------- État du serveur (toutes les 20 s) ----------
+function afficherJauge(joueurs, max) {
+  const part = max > 0 ? Math.min(1, joueurs / max) : 0;
+  // un petit bout reste visible même à 0, pour que la jauge se lise
+  $('jauge-valeur').style.strokeDashoffset = 314.16 * (1 - Math.max(part, 0.02));
+}
 async function majServeur() {
-  try {
-    const e = await invoke('etat_serveur');
-    $('point').className = 'point ' + (e.en_ligne ? 'on' : 'off');
-    $('etat-texte').textContent = e.en_ligne ? 'En ligne' : 'Hors ligne';
-    $('joueurs').textContent = e.en_ligne
-      ? (e.joueurs === 0 ? 'Personne pour le moment' : `${e.joueurs} joueur${e.joueurs > 1 ? 's' : ''} connecté${e.joueurs > 1 ? 's' : ''} sur ${e.max}`)
-      : 'Le serveur est éteint ou injoignable.';
-    $('noms').innerHTML = '';
-    for (const n of e.noms) {
-      const li = document.createElement('li');
-      li.textContent = n;
-      $('noms').appendChild(li);
-    }
-    $('detail').textContent = e.en_ligne ? `Version ${e.version} · ${e.ping_ms} ms` : '';
-  } catch (err) {
-    $('etat-texte').textContent = 'Hors ligne';
+  let e = { en_ligne: false };
+  try { e = await invoke('etat_serveur'); } catch (err) { }
+  $('pastille').className = 'pastille ' + (e.en_ligne ? 'on' : 'off');
+  $('point').className = 'point ' + (e.en_ligne ? 'on' : 'off');
+  $('etat-texte').textContent = e.en_ligne ? 'En ligne' : 'Hors ligne';
+  $('nb-joueurs').textContent = e.en_ligne ? e.joueurs : '–';
+  $('nb-max').textContent = e.en_ligne ? '/' + e.max : '';
+  afficherJauge(e.en_ligne ? e.joueurs : 0, e.en_ligne ? e.max : 1);
+  $('joueurs').textContent = !e.en_ligne
+    ? 'Le serveur est éteint ou injoignable.'
+    : (e.joueurs === 0 ? 'Personne pour le moment : lance-toi !' : '');
+  const noms = $('noms');
+  noms.innerHTML = '';
+  for (const n of (e.noms || [])) {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.src = `https://mc-heads.net/avatar/${encodeURIComponent(n)}/36`;
+    img.alt = '';
+    li.appendChild(img);
+    li.appendChild(document.createTextNode(n));
+    noms.appendChild(li);
   }
+  $('version-jeu').textContent = e.en_ligne && e.version ? 'Minecraft ' + e.version : 'Minecraft –';
+  const barres = !e.en_ligne ? 0 : e.ping_ms < 60 ? 4 : e.ping_ms < 120 ? 3 : e.ping_ms < 250 ? 2 : 1;
+  document.querySelectorAll('#signal i').forEach((b, i) => b.classList.toggle('allume', i < barres));
+  $('ping').textContent = e.en_ligne ? `${e.ping_ms} ms` : '';
 }
 
 // ---------- Nouveautés : écrites à la main sur le site, sinon l'historique du pack ----------

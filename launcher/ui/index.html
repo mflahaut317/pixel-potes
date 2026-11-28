@@ -24,12 +24,31 @@
   </div>
 
   <section class="grille">
-    <div class="carte" id="carte-serveur">
-      <h2>Serveur</h2>
-      <div class="etat"><span class="point" id="point"></span><span id="etat-texte">Connexion…</span></div>
+    <div class="carte serveur" id="carte-serveur">
+      <div class="serveur-haut">
+        <h2>Serveur</h2>
+        <span class="pastille" id="pastille"><span class="point" id="point"></span><span id="etat-texte">Connexion…</span></span>
+      </div>
+
+      <div class="jauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="50" class="jauge-fond"></circle>
+          <circle cx="60" cy="60" r="50" class="jauge-valeur" id="jauge-valeur"></circle>
+        </svg>
+        <div class="jauge-texte">
+          <div class="jauge-nombre"><span id="nb-joueurs">–</span><small id="nb-max"></small></div>
+          <div class="jauge-legende">joueurs</div>
+        </div>
+      </div>
+
       <div class="joueurs" id="joueurs"></div>
-      <ul class="noms" id="noms"></ul>
-      <div class="detail" id="detail"></div>
+      <ul class="tetes" id="noms"></ul>
+
+      <div class="serveur-bas">
+        <span class="puce" id="version-jeu">Minecraft –</span>
+        <span class="signal" id="signal" title="Ping"><i></i><i></i><i></i><i></i></span>
+        <span class="ping" id="ping"></span>
+      </div>
     </div>
 
     <div class="carte" id="carte-nouveautes">
