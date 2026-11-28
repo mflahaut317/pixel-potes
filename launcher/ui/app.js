@@ -170,9 +170,9 @@ function apercuNouveautes(entrees) {
     contenu.appendChild(element('b', '', n.titre));
     const auteur = element('div', 'auteur');
     const tete = document.createElement('img');
-    tete.src = 'https://mc-heads.net/avatar/' + encodeURIComponent(n.auteur || 'Maxence') + '/32';
+    tete.src = n.auteur ? 'https://mc-heads.net/avatar/' + encodeURIComponent(n.auteur) + '/32' : 'logo.png';
     auteur.appendChild(tete);
-    auteur.appendChild(document.createTextNode(n.auteur || 'Maxence'));
+    auteur.appendChild(document.createTextNode(n.auteur || 'Pixel Potes'));
     auteur.appendChild(element('span', 'doux', new Date(n.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })));
     contenu.appendChild(auteur);
     c.appendChild(contenu);
@@ -192,6 +192,11 @@ async function majNouveautes() {
     liste.innerHTML = '';
     entrees.forEach((n, i) => {
       const c = carte(n.date, n.titre, i);
+      if (n.image) {
+        const img = element('div', 'carte-banniere');
+        img.style.backgroundImage = `url("${adresseMedia(n.image)}")`;
+        c.prepend(img);
+      }
       if (n.mods && n.mods.length) {
         const mods = element('div', 'mods');
         for (const m of n.mods) mods.appendChild(element('span', 'mod', m));
