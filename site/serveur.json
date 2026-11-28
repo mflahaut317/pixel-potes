@@ -3,5 +3,6 @@
   "directs": [
     "2a01:e0a:a04:25f0:d65d:64ff:fe66:2c89",
     "2a01:e0a:a04:25f0:dac0:a6ff:fe81:4501"
-  ]
+  ],
+  "launcher_minimum": "1.2.1"
 }

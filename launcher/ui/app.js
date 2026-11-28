@@ -137,8 +137,29 @@ listen('progression', (ev) => {
   $('barre').style.width = pourcent + '%';
 });
 
+// Version minimale du launcher exigée pour jouer (relevée seulement pour les mises à jour importantes)
+async function versionMinimale() {
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/mflahaut317/pixel-potes/main/site/serveur.json', { cache: 'no-store' });
+    return (await r.json()).launcher_minimum || '';
+  } catch (e) {
+    return '';
+  }
+}
+
 $('jouer').addEventListener('click', async () => {
   const bouton = $('jouer');
+  const minimum = await versionMinimale();
+  let actuelle = '';
+  try { actuelle = await window.__TAURI__.app.getVersion(); } catch (e) { }
+  if (minimum && actuelle && plusRecente(minimum, actuelle)) {
+    $('progression').hidden = false;
+    $('barre').style.width = '0';
+    $('progression-texte').textContent = `⚠ Mets à jour le launcher pour jouer (version ${minimum} minimum) : clique sur « Mettre à jour » en haut.`;
+    $('banniere-texte').textContent = `Mise à jour obligatoire : la version ${minimum} est nécessaire pour rejoindre le serveur.`;
+    $('banniere').hidden = false;
+    return;
+  }
   bouton.disabled = true;
   bouton.textContent = '…';
   $('progression').hidden = false;
