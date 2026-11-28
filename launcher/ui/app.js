@@ -363,6 +363,7 @@ function message(texte) {
 }
 
 let miseAJourEnCours = false;
+let versionTelechargee = '';
 listen('progression', (ev) => {
   const pourcent = Math.round(ev.payload.pourcent * 100);
   if (miseAJourEnCours) {
@@ -371,7 +372,7 @@ listen('progression', (ev) => {
     $('barre-maj-remplie').style.width = pourcent + '%';
     $('banniere-texte').textContent = pourcent >= 100
       ? 'Installation… le launcher va redémarrer tout seul.'
-      : `Téléchargement de la mise à jour… ${pourcent} %`;
+      : `Téléchargement de la ${versionTelechargee ? 'version ' + versionTelechargee : 'mise à jour'}… ${pourcent} %`;
     return;
   }
   progression(ev.payload.texte, pourcent);
@@ -430,6 +431,21 @@ function plusRecente(a, b) {
   }
   return false;
 }
+// Dernière version publiée : la plus récente entre la publication GitHub (sa description) et le site.
+// Les deux peuvent avoir un peu de retard (cache, limite de requêtes de GitHub) : on garde la plus haute.
+async function derniereVersion() {
+  const lues = await Promise.all([
+    fetch('https://api.github.com/repos/mflahaut317/pixel-potes/releases/tags/launcher', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((p) => ((p.body || '').match(/version\s*:\s*([\d.]+)/i) || [])[1] || '')
+      .catch(() => ''),
+    fetch(SITE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((v) => v.version || '')
+      .catch(() => ''),
+  ]);
+  return lues.reduce((max, v) => (v && (!max || plusRecente(v, max)) ? v : max), '');
+}
 async function verifierMiseAJour() {
   if (miseAJourEnCours) return;
   let actuelle = '';
@@ -437,11 +453,7 @@ async function verifierMiseAJour() {
   $('version').textContent = 'Pixel Potes ' + actuelle;
   $('version-titre').textContent = 'v ' + actuelle;
   try {
-    // Directement la publication GitHub (pas de cache) : la version est écrite dans sa description
-    const r = await fetch('https://api.github.com/repos/mflahaut317/pixel-potes/releases/tags/launcher', { cache: 'no-store' });
-    const publication = await r.json();
-    const trouve = (publication.body || '').match(/version\s*:\s*([\d.]+)/i);
-    const version = trouve ? trouve[1] : '';
+    const version = await derniereVersion();
     if (version && plusRecente(version, actuelle)) {
       $('banniere-texte').textContent = `La version ${version} du launcher est disponible (tu as la ${actuelle}).`;
       $('banniere').hidden = false;
@@ -451,7 +463,10 @@ async function verifierMiseAJour() {
 $('maj').addEventListener('click', async () => {
   miseAJourEnCours = true;
   $('maj').hidden = true;
-  $('banniere-texte').textContent = 'Téléchargement de la mise à jour… 0 %';
+  // Le launcher télécharge toujours la toute dernière version : on l'affiche telle quelle
+  const version = await derniereVersion();
+  versionTelechargee = version;
+  $('banniere-texte').textContent = `Téléchargement de la ${versionTelechargee ? 'version ' + versionTelechargee : 'mise à jour'}… 0 %`;
   $('barre-maj').hidden = false;
   try {
     await invoke('mettre_a_jour');
