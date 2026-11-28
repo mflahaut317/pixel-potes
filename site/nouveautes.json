@@ -1,8 +1,24 @@
 [
   {
     "date": "2026-11-28",
+    "titre": "Launcher : réparation et plantages",
+    "mods": [
+      "Launcher 1.4"
+    ],
+    "details": [
+      "Bouton « Réparer l'installation » dans ⚙ Paramètres : réinstalle les mods sans toucher à tes réglages, cartes et points de passage.",
+      "Si le jeu plante, le launcher s'ouvre avec le rapport, à copier et envoyer à Maxence.",
+      "Les petites fenêtres de chargement de Prism sont cachées.",
+      "Ta carte Xaero reste la même, que tu joues à la maison ou à distance."
+    ]
+  },
+  {
+    "date": "2026-11-28",
     "titre": "Le launcher Pixel Potes est là",
-    "mods": ["Launcher 1.1", "Pixel Potes 1.0.0"],
+    "mods": [
+      "Launcher 1.1",
+      "Pixel Potes 1.0.0"
+    ],
     "details": [
       "Un seul programme pour jouer : il installe tout et te connecte directement au serveur.",
       "Les mods se mettent à jour tout seuls, sans fenêtre à valider.",
@@ -14,7 +30,9 @@
   {
     "date": "2026-11-26",
     "titre": "Visage : ta webcam en jeu",
-    "mods": ["Visage 1.2.0"],
+    "mods": [
+      "Visage 1.2.0"
+    ],
     "details": [
       "Touche N : ouvre le menu de ta caméra (allumer, choisir la caméra, rotation, miroir, zoom).",
       "Ta webcam s'affiche sur la tête de ton perso, à 25 images par seconde.",
@@ -25,7 +43,9 @@
   {
     "date": "2026-11-25",
     "titre": "Durabilité : plus d'outil cassé par surprise",
-    "mods": ["Durabilité 1.0.0"],
+    "mods": [
+      "Durabilité 1.0.0"
+    ],
     "details": [
       "À droite de la barre d'objets : ton outil et ton armure avec leurs utilisations restantes.",
       "Le nombre restant s'affiche sur les cases des outils abîmés.",
@@ -35,7 +55,10 @@
   {
     "date": "2026-11-24",
     "titre": "Chantiers à plusieurs et journal du serveur",
-    "mods": ["Chantier 2.17", "Souvenirs 1.0.0"],
+    "mods": [
+      "Chantier 2.17",
+      "Souvenirs 1.0.0"
+    ],
     "details": [
       "Chantier : le fantôme de construction se partage avec ton groupe et se lie à ta party.",
       "Souvenirs (touche J) : le journal des moments marquants (exploits, boss, chantiers finis), avec tes captures."
