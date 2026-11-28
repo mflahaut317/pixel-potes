@@ -93,6 +93,29 @@ async function historiquePack(liste) {
   }
 }
 
+// ---------- Réglages du launcher (fichier sur le PC) ----------
+let reglagesPromesse = null;
+function lireReglages() {
+  if (!reglagesPromesse) {
+    reglagesPromesse = (async () => {
+      let r = {};
+      try { r = (await invoke('lire_reglages')) || {}; } catch (e) { }
+      // anciens réglages du navigateur intégré, repris une fois
+      try {
+        if (!r.ram && localStorage.getItem('ram')) r.ram = parseInt(localStorage.getItem('ram'), 10);
+        if (!r.affichage && localStorage.getItem('affichage')) r.affichage = JSON.parse(localStorage.getItem('affichage'));
+      } catch (e) { }
+      return r;
+    })();
+  }
+  return reglagesPromesse;
+}
+async function sauverReglages(changement) {
+  const r = await lireReglages();
+  Object.assign(r, changement);
+  try { await invoke('sauver_reglages', { reglages: r }); } catch (e) { }
+}
+
 // ---------- Mémoire ----------
 function afficherRam() {
   const go = $('ram').value / 1024;
@@ -109,15 +132,13 @@ async function initRam() {
     const max = Math.max(2048, Math.min(12288, Math.floor((total - 2560) / 512) * 512));
     $('ram').max = max;
   } catch (e) { /* valeurs par défaut */ }
-  let ram = 4096;
-  try { ram = parseInt(localStorage.getItem('ram') || '4096', 10); } catch (e) { }
+  const r = await lireReglages();
+  const ram = r.ram || 4096;
   $('ram').value = Math.min(ram, $('ram').max);
   afficherRam();
 }
-$('ram').addEventListener('input', () => {
-  afficherRam();
-  try { localStorage.setItem('ram', $('ram').value); } catch (e) { }
-});
+$('ram').addEventListener('input', afficherRam);
+$('ram').addEventListener('change', () => sauverReglages({ ram: parseInt($('ram').value, 10) }));
 
 // ---------- JOUER ----------
 let miseAJourEnCours = false;
@@ -164,6 +185,7 @@ $('jouer').addEventListener('click', async () => {
   bouton.textContent = '…';
   $('progression').hidden = false;
   try {
+    await sauverReglages({ ram: parseInt($('ram').value, 10), affichage: lireAffichage() });
     const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage() });
     if (issue === 'connexion') {
       $('progression-texte').textContent =
@@ -197,14 +219,14 @@ function lireAffichage() {
   };
 }
 function sauverAffichage() {
-  try { localStorage.setItem('affichage', JSON.stringify(lireAffichage())); } catch (e) { }
+  sauverReglages({ affichage: lireAffichage() });
   $('taille').style.display = $('mode').value === 'fenetre' ? '' : 'none';
 }
-(function chargerAffichage() {
-  try {
-    const a = JSON.parse(localStorage.getItem('affichage') || 'null');
-    if (a) { $('mode').value = a.mode; $('largeur').value = a.largeur; $('hauteur').value = a.hauteur; }
-  } catch (e) { }
+(async function chargerAffichage() {
+  const r = await lireReglages();
+  const a = r.affichage;
+  if (a) { $('mode').value = a.mode; $('largeur').value = a.largeur; $('hauteur').value = a.hauteur; }
+  if (r.source) $('sources').dataset.choix = r.source;
   $('taille').style.display = $('mode').value === 'fenetre' ? '' : 'none';
 })();
 ['mode', 'largeur', 'hauteur'].forEach((id) => $(id).addEventListener('change', sauverAffichage));
@@ -223,6 +245,8 @@ $('ouvrir-reglages').addEventListener('click', async () => {
       choix.appendChild(o);
     }
     if (!sources.length) choix.innerHTML = '<option value="">Aucun autre Minecraft trouvé</option>';
+    const r = await lireReglages();
+    if (r.source && sources.some((x) => x.chemin === r.source)) choix.value = r.source;
   } catch (e) {
     choix.innerHTML = '<option value="">Recherche impossible</option>';
   }
@@ -230,9 +254,11 @@ $('ouvrir-reglages').addEventListener('click', async () => {
 $('fermer-reglages').addEventListener('click', () => { $('reglages').hidden = true; });
 $('reglages').addEventListener('click', (e) => { if (e.target === $('reglages')) $('reglages').hidden = true; });
 
+$('sources').addEventListener('change', () => sauverReglages({ source: $('sources').value }));
 $('importer').addEventListener('click', async () => {
   const chemin = $('sources').value;
   if (!chemin) return;
+  sauverReglages({ source: chemin });
   try {
     await invoke('importer_options', { chemin });
     $('import-resultat').textContent = '✔ Réglages importés. Ils seront appliqués au prochain lancement.';

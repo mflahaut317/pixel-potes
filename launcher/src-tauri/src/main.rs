@@ -146,6 +146,25 @@ fn racine(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
         .map_err(|e| format!("Dossier de données introuvable : {e}"))
 }
 
+/// Réglages du launcher (mémoire, affichage…), gardés dans un fichier : le stockage du navigateur intégré
+/// peut perdre ses dernières modifications quand le launcher se ferme tout de suite après JOUER.
+#[tauri::command]
+fn lire_reglages(app: tauri::AppHandle) -> serde_json::Value {
+    racine(&app)
+        .ok()
+        .and_then(|r| std::fs::read_to_string(r.join("reglages.json")).ok())
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(serde_json::json!({}))
+}
+
+#[tauri::command]
+fn sauver_reglages(app: tauri::AppHandle, reglages: serde_json::Value) -> Result<(), String> {
+    let r = racine(&app)?;
+    std::fs::create_dir_all(&r).map_err(|e| e.to_string())?;
+    std::fs::write(r.join("reglages.json"), serde_json::to_string_pretty(&reglages).unwrap_or_default())
+        .map_err(|e| e.to_string())
+}
+
 /// Réglages d'autres Minecraft installés sur le PC (pour les importer).
 #[tauri::command]
 fn sources_options() -> Vec<installation::Source> {
@@ -210,7 +229,7 @@ async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour])
+        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour, lire_reglages, sauver_reglages])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer Pixel Potes");
 }
