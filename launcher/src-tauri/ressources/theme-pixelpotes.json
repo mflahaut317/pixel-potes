@@ -43,7 +43,24 @@
         "centerHorizontally": false,
         "centerVertically": false,
         "font": "default"
+      },
+      "version": {
+        "type": "label",
+        "text": "${version}",
+        "visible": false,
+        "maintainAspectRatio": true,
+        "right": 10.0,
+        "bottom": 10.0,
+        "centerHorizontally": false,
+        "centerVertically": false,
+        "font": "default"
       }
+    },
+    "performance": {
+      "visible": false
+    },
+    "startupLog": {
+      "visible": false
     }
   }
 }
