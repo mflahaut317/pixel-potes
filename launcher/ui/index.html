@@ -14,7 +14,13 @@
       <h1>PIXEL POTES</h1>
       <p class="sous-titre">La survie entre potes</p>
     </div>
+    <button class="engrenage" id="ouvrir-reglages" title="Paramètres">⚙</button>
   </header>
+
+  <div class="banniere" id="banniere" hidden>
+    <span id="banniere-texte">Une nouvelle version du launcher est disponible.</span>
+    <button id="maj">Mettre à jour</button>
+  </div>
 
   <section class="grille">
     <div class="carte" id="carte-serveur">
@@ -47,6 +53,42 @@
   </footer>
   <div class="credit">Propulsé par Prism Launcher · Pas un produit officiel Minecraft. Non approuvé par Mojang ni Microsoft.</div>
 </main>
+<div class="voile" id="reglages" hidden>
+  <div class="fenetre">
+    <div class="fenetre-titre">
+      <h2>Paramètres</h2>
+      <button class="fermer" id="fermer-reglages">✕</button>
+    </div>
+
+    <h3>Affichage du jeu</h3>
+    <div class="ligne">
+      <select id="mode">
+        <option value="fenetre">Fenêtre</option>
+        <option value="agrandi">Fenêtre agrandie</option>
+        <option value="plein_ecran">Plein écran</option>
+      </select>
+      <span id="taille">
+        <input type="number" id="largeur" min="640" max="7680" value="1280"> ×
+        <input type="number" id="hauteur" min="480" max="4320" value="720">
+      </span>
+    </div>
+
+    <h3>Mes réglages Minecraft</h3>
+    <p class="aide">Récupère tes touches, ton son, ta vidéo et ta langue depuis un autre Minecraft installé sur ce PC.</p>
+    <div class="ligne">
+      <select id="sources"><option value="">Recherche…</option></select>
+      <button class="secondaire" id="importer">Importer</button>
+    </div>
+    <div class="aide" id="import-resultat"></div>
+
+    <h3>Dossier du jeu</h3>
+    <div class="ligne">
+      <button class="secondaire" id="dossier">Ouvrir le dossier (captures, packs…)</button>
+    </div>
+
+    <div class="version" id="version"></div>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

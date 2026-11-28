@@ -34,6 +34,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release download launcher -p PixelPotes-Setup.exe -D site --clobber
 
+      - name: Version publiée (lue par le launcher pour proposer la mise à jour)
+        run: echo "{\"version\":\"$(jq -r .version launcher/src-tauri/tauri.conf.json)\"}" > site/version.json
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

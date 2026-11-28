@@ -33,11 +33,8 @@ fn memoire_totale() -> u64 {
 
 /// JOUER : installe ce qui manque puis lance le jeu sur le serveur. Renvoie "lance" ou "connexion".
 #[tauri::command]
-async fn jouer(app: tauri::AppHandle, ram_mo: u32) -> Result<String, String> {
-    let racine = app
-        .path()
-        .app_local_data_dir()
-        .map_err(|e| format!("Dossier de données introuvable : {e}"))?;
+async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affichage) -> Result<String, String> {
+    let racine = racine(&app)?;
     let app2 = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let chemins = installation::Chemins { racine };
@@ -50,7 +47,7 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32) -> Result<String, String> {
             }
         };
         let serveur = format!("{HOTE}:{PORT}");
-        let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &serveur, &mut etape);
+        let resultat = installation::jouer(&chemins, ram_mo.clamp(1024, 32768), &affichage, &serveur, &mut etape);
         match resultat {
             Ok(installation::Issue::Lance) => {
                 // Le jeu démarre : le launcher se ferme tout seul quelques secondes après
@@ -69,9 +66,77 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32) -> Result<String, String> {
     .map_err(|e| format!("Erreur interne : {e}"))?
 }
 
+fn racine(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    app.path()
+        .app_local_data_dir()
+        .map_err(|e| format!("Dossier de données introuvable : {e}"))
+}
+
+/// Réglages d'autres Minecraft installés sur le PC (pour les importer).
+#[tauri::command]
+fn sources_options() -> Vec<installation::Source> {
+    installation::sources_options()
+}
+
+#[tauri::command]
+fn importer_options(app: tauri::AppHandle, chemin: String) -> Result<(), String> {
+    let chemins = installation::Chemins { racine: racine(&app)? };
+    installation::importer_options(&chemins, &chemin)
+}
+
+/// Ouvre le dossier du jeu (captures d'écran, packs de ressources…) dans l'explorateur.
+#[tauri::command]
+fn ouvrir_dossier(app: tauri::AppHandle) -> Result<(), String> {
+    let chemins = installation::Chemins { racine: racine(&app)? };
+    let dossier = chemins.jeu_dir();
+    std::fs::create_dir_all(&dossier).map_err(|e| e.to_string())?;
+    std::process::Command::new("explorer").arg(dossier).spawn().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+const SITE: &str = "https://mflahaut317.github.io/pixel-potes";
+
+/// Mise à jour du launcher : télécharge le nouvel installateur, le lance (mode rapide) et ferme le launcher.
+#[tauri::command]
+async fn mettre_a_jour(app: tauri::AppHandle) -> Result<(), String> {
+    let app2 = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let fichier = std::env::temp_dir().join("PixelPotes-Setup.exe");
+        let reponse = ureq::get(&format!("{SITE}/PixelPotes-Setup.exe"))
+            .call()
+            .map_err(|e| format!("Téléchargement impossible : {e}"))?;
+        let total: f32 = reponse.header("Content-Length").and_then(|v| v.parse().ok()).unwrap_or(0.0);
+        let mut lecteur = reponse.into_reader();
+        let mut sortie = std::fs::File::create(&fichier).map_err(|e| e.to_string())?;
+        let mut tampon = vec![0u8; 64 * 1024];
+        let mut recu = 0f32;
+        loop {
+            let n = std::io::Read::read(&mut lecteur, &mut tampon).map_err(|e| e.to_string())?;
+            if n == 0 {
+                break;
+            }
+            std::io::Write::write_all(&mut sortie, &tampon[..n]).map_err(|e| e.to_string())?;
+            recu += n as f32;
+            if total > 0.0 {
+                let _ = app2.emit("progression", Progression { texte: "Téléchargement de la mise à jour…".into(), pourcent: recu / total });
+            }
+        }
+        drop(sortie);
+        // /P : installation rapide sans questions ; /R : relance le launcher à la fin
+        std::process::Command::new(&fichier)
+            .args(["/P", "/R"])
+            .spawn()
+            .map_err(|e| format!("Installation impossible : {e}"))?;
+        app2.exit(0);
+        Ok(())
+    })
+    .await
+    .map_err(|e| format!("Erreur interne : {e}"))?
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer])
+        .invoke_handler(tauri::generate_handler![etat_serveur, memoire_totale, jouer, sources_options, importer_options, ouvrir_dossier, mettre_a_jour])
         .run(tauri::generate_context!())
         .expect("impossible de démarrer Pixel Potes");
 }

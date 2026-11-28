@@ -27,13 +27,22 @@ pub struct Chemins {
     pub racine: PathBuf,
 }
 
+/// Comment le jeu s'affiche au lancement.
+#[derive(serde::Deserialize, Clone)]
+pub struct Affichage {
+    /// "fenetre", "agrandi" ou "plein_ecran"
+    pub mode: String,
+    pub largeur: u32,
+    pub hauteur: u32,
+}
+
 impl Chemins {
     fn java_dir(&self) -> PathBuf { self.racine.join("java") }
     fn javaw(&self) -> PathBuf { self.java_dir().join("bin").join("javaw.exe") }
     fn prism_dir(&self) -> PathBuf { self.racine.join("prism") }
     fn prism_exe(&self) -> PathBuf { self.prism_dir().join("prismlauncher.exe") }
     fn instance_dir(&self) -> PathBuf { self.prism_dir().join("instances").join(INSTANCE) }
-    fn jeu_dir(&self) -> PathBuf { self.instance_dir().join("minecraft") }
+    pub fn jeu_dir(&self) -> PathBuf { self.instance_dir().join("minecraft") }
 }
 
 fn erreur(contexte: &str, e: impl std::fmt::Display) -> String {
@@ -220,7 +229,7 @@ fn versions_du_pack() -> Result<(String, String), String> {
     Ok((minecraft, neoforge))
 }
 
-fn preparer_instance(c: &Chemins, ram_mo: u32, etape: &mut dyn FnMut(&str, f32)) -> Result<(), String> {
+fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mut dyn FnMut(&str, f32)) -> Result<(), String> {
     etape("Vérification du pack…", 0.0);
     fs::create_dir_all(c.jeu_dir()).map_err(|e| erreur("Dossier impossible", e))?;
 
@@ -266,9 +275,93 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, etape: &mut dyn FnMut(&str, f32))
         "[General]\nConfigVersion=1.2\nInstanceType=OneSix\nname={NOM_INSTANCE}\niconKey=default\n\
          OverrideJavaLocation=true\nJavaPath={java}\nAutomaticJava=false\n\
          OverrideMemory=true\nMinMemAlloc={min}\nMaxMemAlloc={ram_mo}\n\
-         OverrideCommands=false\n"
+         OverrideCommands=false\n\
+         OverrideWindow=true\nLaunchMaximized={agrandi}\nMinecraftWinWidth={largeur}\nMinecraftWinHeight={hauteur}\n",
+        agrandi = affichage.mode == "agrandi",
+        largeur = affichage.largeur.clamp(640, 7680),
+        hauteur = affichage.hauteur.clamp(480, 4320),
     );
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
+    regler_option(c, "fullscreen", if affichage.mode == "plein_ecran" { "true" } else { "false" })?;
+    Ok(())
+}
+
+/// Change (ou ajoute) une ligne « cle:valeur » dans options.txt du jeu.
+fn regler_option(c: &Chemins, cle: &str, valeur: &str) -> Result<(), String> {
+    let chemin = c.jeu_dir().join("options.txt");
+    let contenu = fs::read_to_string(&chemin).unwrap_or_default();
+    let mut trouve = false;
+    let mut lignes: Vec<String> = contenu
+        .lines()
+        .map(|l| {
+            if l.split_once(':').map(|(k, _)| k == cle).unwrap_or(false) {
+                trouve = true;
+                format!("{cle}:{valeur}")
+            } else {
+                l.to_string()
+            }
+        })
+        .collect();
+    if !trouve {
+        lignes.push(format!("{cle}:{valeur}"));
+    }
+    fs::write(&chemin, lignes.join("\n") + "\n").map_err(|e| erreur("Écriture impossible", e))
+}
+
+/// Un endroit où trouver les réglages d'un autre Minecraft (options.txt).
+#[derive(serde::Serialize)]
+pub struct Source {
+    pub nom: String,
+    pub chemin: String,
+}
+
+/// Cherche les réglages existants : launcher officiel et instances Prism déjà installées.
+pub fn sources_options() -> Vec<Source> {
+    let mut sources = Vec::new();
+    let Ok(appdata) = std::env::var("APPDATA") else { return sources };
+    let appdata = PathBuf::from(appdata);
+    let officiel = appdata.join(".minecraft").join("options.txt");
+    if officiel.exists() {
+        sources.push(Source { nom: "Minecraft (launcher officiel)".into(), chemin: officiel.to_string_lossy().into() });
+    }
+    for dossier in ["PrismLauncher", "MultiMC"] {
+        let Ok(instances) = fs::read_dir(appdata.join(dossier).join("instances")) else { continue };
+        for instance in instances.flatten() {
+            for jeu in ["minecraft", ".minecraft"] {
+                let f = instance.path().join(jeu).join("options.txt");
+                if f.exists() {
+                    sources.push(Source {
+                        nom: format!("{} : {}", dossier.replace("Launcher", ""), instance.file_name().to_string_lossy()),
+                        chemin: f.to_string_lossy().into(),
+                    });
+                    break;
+                }
+            }
+        }
+    }
+    sources
+}
+
+/// Copie les réglages (touches, son, vidéo, langue…) d'un autre Minecraft, avec ceux des shaders s'ils existent.
+pub fn importer_options(c: &Chemins, chemin: &str) -> Result<(), String> {
+    let source = PathBuf::from(chemin);
+    if !source.is_file() {
+        return Err("Fichier de réglages introuvable.".into());
+    }
+    fs::create_dir_all(c.jeu_dir()).map_err(|e| erreur("Dossier impossible", e))?;
+    let cible = c.jeu_dir().join("options.txt");
+    if cible.exists() {
+        let _ = fs::copy(&cible, c.jeu_dir().join("options.txt.avant-import"));
+    }
+    fs::copy(&source, &cible).map_err(|e| erreur("Copie impossible", e))?;
+    // Réglages des shaders (Iris), s'il y en a à côté
+    if let Some(dossier) = source.parent() {
+        let iris = dossier.join("config").join("iris.properties");
+        if iris.exists() {
+            let _ = fs::create_dir_all(c.jeu_dir().join("config"));
+            let _ = fs::copy(&iris, c.jeu_dir().join("config").join("iris.properties"));
+        }
+    }
     Ok(())
 }
 
@@ -329,10 +422,10 @@ fn compte_connecte(c: &Chemins) -> bool {
         .unwrap_or(false)
 }
 
-pub fn jouer(c: &Chemins, ram_mo: u32, serveur: &str, etape: &mut dyn FnMut(&str, f32)) -> Result<Issue, String> {
+pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, etape: &mut dyn FnMut(&str, f32)) -> Result<Issue, String> {
     installer_java(c, etape)?;
     installer_prism(c, etape)?;
-    preparer_instance(c, ram_mo, etape)?;
+    preparer_instance(c, ram_mo, affichage, etape)?;
     synchroniser_mods(c, etape)?;
     if !compte_connecte(c) {
         etape("Connexion à ton compte Microsoft…", 1.0);

@@ -101,7 +101,7 @@ $('jouer').addEventListener('click', async () => {
   bouton.textContent = '…';
   $('progression').hidden = false;
   try {
-    const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10) });
+    const issue = await invoke('jouer', { ramMo: parseInt($('ram').value, 10), affichage: lireAffichage() });
     if (issue === 'connexion') {
       $('progression-texte').textContent =
         'Première fois : dans la fenêtre Prism, clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism, puis reclique sur JOUER.';
@@ -124,3 +124,92 @@ majServeur();
 setInterval(majServeur, 20000);
 majNouveautes();
 initRam();
+
+// ---------- Paramètres ----------
+function lireAffichage() {
+  return {
+    mode: $('mode').value,
+    largeur: parseInt($('largeur').value, 10) || 1280,
+    hauteur: parseInt($('hauteur').value, 10) || 720,
+  };
+}
+function sauverAffichage() {
+  try { localStorage.setItem('affichage', JSON.stringify(lireAffichage())); } catch (e) { }
+  $('taille').style.display = $('mode').value === 'fenetre' ? '' : 'none';
+}
+(function chargerAffichage() {
+  try {
+    const a = JSON.parse(localStorage.getItem('affichage') || 'null');
+    if (a) { $('mode').value = a.mode; $('largeur').value = a.largeur; $('hauteur').value = a.hauteur; }
+  } catch (e) { }
+  $('taille').style.display = $('mode').value === 'fenetre' ? '' : 'none';
+})();
+['mode', 'largeur', 'hauteur'].forEach((id) => $(id).addEventListener('change', sauverAffichage));
+
+$('ouvrir-reglages').addEventListener('click', async () => {
+  $('reglages').hidden = false;
+  $('import-resultat').textContent = '';
+  const choix = $('sources');
+  choix.innerHTML = '';
+  try {
+    const sources = await invoke('sources_options');
+    for (const s of sources) {
+      const o = document.createElement('option');
+      o.value = s.chemin;
+      o.textContent = s.nom;
+      choix.appendChild(o);
+    }
+    if (!sources.length) choix.innerHTML = '<option value="">Aucun autre Minecraft trouvé</option>';
+  } catch (e) {
+    choix.innerHTML = '<option value="">Recherche impossible</option>';
+  }
+});
+$('fermer-reglages').addEventListener('click', () => { $('reglages').hidden = true; });
+$('reglages').addEventListener('click', (e) => { if (e.target === $('reglages')) $('reglages').hidden = true; });
+
+$('importer').addEventListener('click', async () => {
+  const chemin = $('sources').value;
+  if (!chemin) return;
+  try {
+    await invoke('importer_options', { chemin });
+    $('import-resultat').textContent = '✔ Réglages importés. Ils seront appliqués au prochain lancement.';
+  } catch (e) {
+    $('import-resultat').textContent = '⚠ ' + e;
+  }
+});
+
+$('dossier').addEventListener('click', () => invoke('ouvrir_dossier').catch(() => { }));
+
+// ---------- Mise à jour du launcher ----------
+function plusRecente(a, b) {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  }
+  return false;
+}
+(async function verifierMiseAJour() {
+  let actuelle = '';
+  try { actuelle = await window.__TAURI__.app.getVersion(); } catch (e) { return; }
+  $('version').textContent = 'Pixel Potes ' + actuelle;
+  try {
+    const r = await fetch('https://mflahaut317.github.io/pixel-potes/version.json', { cache: 'no-store' });
+    const { version } = await r.json();
+    if (version && plusRecente(version, actuelle)) {
+      $('banniere-texte').textContent = `La version ${version} du launcher est disponible (tu as la ${actuelle}).`;
+      $('banniere').hidden = false;
+    }
+  } catch (e) { /* pas d'Internet : on réessaiera au prochain lancement */ }
+})();
+
+$('maj').addEventListener('click', async () => {
+  $('maj').disabled = true;
+  $('maj').textContent = 'Téléchargement…';
+  try {
+    await invoke('mettre_a_jour');
+  } catch (e) {
+    $('banniere-texte').textContent = '⚠ ' + e;
+    $('maj').disabled = false;
+    $('maj').textContent = 'Réessayer';
+  }
+});
