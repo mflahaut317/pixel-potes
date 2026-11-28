@@ -639,6 +639,10 @@ pub fn jouer(c: &Chemins, ram_mo: u32, affichage: &Affichage, serveur: &str, eta
         return Ok(Issue::Connexion);
     }
     unifier_cartes(c);
+    // Connexion automatique désactivée : le jeu ne se ferme pas quand on quitte le serveur (lu par le mod Pixel Potes)
+    let config = c.jeu_dir().join("config");
+    let _ = fs::create_dir_all(&config);
+    let _ = fs::write(config.join("pixelpotes.properties"), format!("fermer_en_quittant_le_serveur={}\n", !serveur.is_empty()));
     etape("Lancement du jeu…", 1.0);
     let prism = Command::new(c.prism_exe())
         .current_dir(c.prism_dir())
