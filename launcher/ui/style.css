@@ -114,7 +114,7 @@ button.pilule:hover { background: rgba(40, 44, 60, 0.8); }
 /* ---------- Pages ---------- */
 .page { display: none; flex: 1; min-height: 0; flex-direction: column; animation: apparait 0.25s ease; }
 .page.actif { display: flex; }
-#page-accueil { overflow-y: auto; overflow-x: hidden; }
+#page-accueil { overflow-y: auto; overflow-x: hidden; padding: 6px 40px 30px; margin: -6px -40px -30px; }
 #page-accueil::-webkit-scrollbar { width: 0; }
 @keyframes apparait { from { opacity: 0; transform: translateY(6px); } }
 
