@@ -380,6 +380,7 @@ listen('progression', (ev) => {
 });
 
 // ---------- JOUER ----------
+let jeuEnOuverture = false;
 // Version minimale du launcher exigée pour jouer (relevée seulement pour les mises à jour importantes)
 async function versionMinimale() {
   try {
@@ -415,7 +416,10 @@ $('jouer').addEventListener('click', async () => {
       $('progression').hidden = true;
       message('Première fois : dans la fenêtre Prism, clique sur « Comptes » puis « Ajouter Microsoft » et connecte-toi. Ferme Prism, puis reclique sur JOUER.');
     } else {
-      progression('Le jeu démarre… Bon jeu !', null, false);
+      // Le launcher reste affiché jusqu'à l'ouverture du jeu (il se cache tout seul à ce moment-là)
+      jeuEnOuverture = true;
+      progression('Ouverture du jeu… Sur un PC lent ou au premier lancement, ça peut prendre quelques minutes.', null);
+      return;
     }
   } catch (err) {
     $('progression').hidden = true;
@@ -513,8 +517,9 @@ async function fermerPlantage() {
   $('plantage').hidden = true;
   if (plantageActuel) await sauverReglages({ vu_plantage: plantageActuel.date_ms });
 }
-// Le jeu ne s'est pas ouvert au bout de 45 s : Prism est remontré, avec son message
+// Le jeu ne s'est pas ouvert au bout de 4 min : Prism est remontré, avec son message
 listen('bloque', () => {
+  jeuEnOuverture = false;
   $('progression').hidden = true;
   message('⚠ Le jeu ne s\'est pas ouvert. La fenêtre de Prism est maintenant visible : lis son message '
     + '(connexion au compte, Java…). Si rien ne s\'affiche, essaie ⚙ → Réparer.');

@@ -126,13 +126,16 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                 std::thread::spawn(move || {
                     let debut = std::time::Instant::now();
                     let lancement_ms = installation::maintenant_ms();
-                    let mut cache = false;
-                    let mut ouvert = false;
+                                        let mut ouvert = false;
                     let c0 = installation::Chemins { racine: racine_jeu.clone() };
                     let mut tours = 0u32;
-                    while debut.elapsed().as_secs() < 45 {
+                    while debut.elapsed().as_secs() < 240 {
                         if fenetres::surveiller(pid) {
                             ouvert = true;
+                            // Le launcher reste visible (avec sa progression) jusqu'à l'ouverture du jeu
+                            if let Some(f) = app3.get_webview_window("main") {
+                                let _ = f.hide();
+                            }
                             break;
                         }
                         // Plantage avant même l'ouverture du jeu : inutile d'attendre
@@ -140,15 +143,9 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                         if tours % 25 == 0 && installation::dernier_plantage(&c0, lancement_ms).is_some() {
                             break;
                         }
-                        if !cache && debut.elapsed().as_millis() > 1500 {
-                            cache = true;
-                            if let Some(f) = app3.get_webview_window("main") {
-                                let _ = f.hide();
-                            }
-                        }
                         std::thread::sleep(std::time::Duration::from_millis(40));
                     }
-                    // Toujours pas de jeu au bout de 45 s : Prism affiche sans doute un message (Java, compte,
+                    // Toujours pas de jeu au bout de 4 min : Prism affiche sans doute un message (Java, compte,
                     // téléchargement…). On arrête de le cacher et le launcher réapparaît pour expliquer.
                     if !ouvert && installation::dernier_plantage(&c0, lancement_ms).is_none() {
                         fenetres::montrer_prism(pid);
