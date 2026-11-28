@@ -376,3 +376,45 @@ $('voir-plantage').addEventListener('click', async () => {
   if (p && r.vu_plantage !== undefined) montrerPlantage(p);
   else if (p) await sauverReglages({ vu_plantage: p.date_ms }); // premier lancement : on ne ressort pas les vieux plantages
 })();
+
+// ---------- Thème : réglé en ligne (site/theme.json), appliqué en direct chez tout le monde ----------
+const SITE_BRUT = 'https://raw.githubusercontent.com/mflahaut317/pixel-potes/main/site/';
+function adresseMedia(m) {
+  if (!m) return '';
+  return /^https?:/.test(m) ? m : SITE_BRUT + m;
+}
+async function appliquerTheme() {
+  let t;
+  try {
+    const r = await fetch(SITE_BRUT + 'theme.json', { cache: 'no-store' });
+    t = await r.json();
+  } catch (e) { return; }
+  const c = t.couleurs || {};
+  const racine = document.documentElement.style;
+  if (c.accent) racine.setProperty('--vert', c.accent);
+  if (c.accent_fonce) racine.setProperty('--vert-fonce', c.accent_fonce);
+  if (c.carte) racine.setProperty('--carte', c.carte);
+  if (c.texte) racine.setProperty('--texte', c.texte);
+  if (c.doux) racine.setProperty('--doux', c.doux);
+  if (c.fond) document.body.style.background = c.fond;
+  if (t.nom) $('nom').textContent = t.nom;
+  if (t.sous_titre) $('sous-titre').textContent = t.sous_titre;
+  $('annonce').textContent = t.message || '';
+  $('annonce').hidden = !t.message;
+  // Fond : vidéo en boucle, sinon image, sinon le quadrillage d'origine
+  const video = adresseMedia(t.fond_video), image = adresseMedia(t.fond_image);
+  const fond = document.querySelector('.fond');
+  if (video) {
+    if ($('fond-video').getAttribute('src') !== video) $('fond-video').src = video;
+    $('fond-video').hidden = false;
+  } else {
+    $('fond-video').hidden = true;
+    $('fond-video').removeAttribute('src');
+  }
+  fond.style.background = !video && image ? `center / cover no-repeat url("${image}")` : '';
+  const assombrir = (video || image) ? (t.fond_assombrir ?? 0.55) : 0;
+  $('fond-voile').hidden = assombrir === 0;
+  $('fond-voile').style.opacity = assombrir;
+}
+appliquerTheme();
+setInterval(appliquerTheme, 5 * 60 * 1000);

@@ -7,15 +7,19 @@
 </head>
 <body>
 <div class="fond"></div>
+<video class="fond-video" id="fond-video" autoplay muted loop playsinline hidden></video>
+<div class="fond-voile" id="fond-voile" hidden></div>
 <main>
   <header>
     <div class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div>
-      <h1>PIXEL POTES</h1>
-      <p class="sous-titre">La survie entre potes</p>
+      <h1 id="nom">PIXEL POTES</h1>
+      <p class="sous-titre" id="sous-titre">La survie entre potes</p>
     </div>
     <button class="engrenage" id="ouvrir-reglages" title="Paramètres">⚙</button>
   </header>
+
+  <div class="annonce" id="annonce" hidden></div>
 
   <div class="banniere" id="banniere" hidden>
     <span id="banniere-texte">Une nouvelle version du launcher est disponible.</span>

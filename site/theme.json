@@ -1,0 +1,16 @@
+{
+  "nom": "PIXEL POTES",
+  "sous_titre": "La survie entre potes",
+  "message": "",
+  "couleurs": {
+    "accent": "#5bd16b",
+    "accent_fonce": "#2f8a3c",
+    "fond": "#0d110e",
+    "carte": "rgba(18, 22, 19, 0.78)",
+    "texte": "#eef2ee",
+    "doux": "#9aa59c"
+  },
+  "fond_image": "",
+  "fond_video": "",
+  "fond_assombrir": 0.55
+}

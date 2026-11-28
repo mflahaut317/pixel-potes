@@ -175,3 +175,12 @@ header { position: relative; }
   background: #0b0e0c; border: 1px solid var(--bord); border-radius: 8px; padding: 10px; font: 11px Consolas, monospace; color: #c9d3cb;
   user-select: text;
 }
+
+/* ---------- Thème (image ou vidéo de fond, annonce) ---------- */
+.fond-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fond-voile { position: fixed; inset: 0; background: #000; }
+.fond-video[hidden], .fond-voile[hidden], .annonce[hidden] { display: none; }
+.annonce {
+  background: linear-gradient(90deg, rgba(91,209,107,0.22), rgba(91,209,107,0.06));
+  border: 1px solid rgba(91,209,107,0.4); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+}
