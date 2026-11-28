@@ -107,6 +107,7 @@ mod imp {
     pub fn surveiller(_pid_prism: u32) -> bool {
         true
     }
+    pub fn montrer_prism(_pid_prism: u32) {}
 }
 
 pub use imp::{jeu_ouvert, montrer_prism, surveiller};
