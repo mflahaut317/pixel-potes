@@ -128,9 +128,16 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                     let lancement_ms = installation::maintenant_ms();
                     let mut cache = false;
                     let mut ouvert = false;
+                    let c0 = installation::Chemins { racine: racine_jeu.clone() };
+                    let mut tours = 0u32;
                     while debut.elapsed().as_secs() < 180 {
                         if fenetres::surveiller(pid) {
                             ouvert = true;
+                            break;
+                        }
+                        // Plantage avant même l'ouverture du jeu : inutile d'attendre
+                        tours += 1;
+                        if tours % 25 == 0 && installation::dernier_plantage(&c0, lancement_ms).is_some() {
                             break;
                         }
                         if !cache && debut.elapsed().as_millis() > 1500 {
@@ -146,13 +153,21 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                         let debut_partie = std::time::Instant::now();
                         let mut absent = 0;
                         while absent < 8 {
+                            fenetres::surveiller(pid); // Prism reste caché pendant la partie (et s'il s'ouvre au plantage)
                             absent = if fenetres::jeu_ouvert() { 0 } else { absent + 1 };
                             std::thread::sleep(std::time::Duration::from_millis(500));
                         }
                         noter_partie(&racine_jeu, debut_partie.elapsed().as_secs());
                     }
                     let c = installation::Chemins { racine: racine_jeu };
-                    if let Some(p) = installation::dernier_plantage(&c, lancement_ms) {
+                    let plantage = installation::dernier_plantage(&c, lancement_ms);
+                    // Jeu fermé ou planté : Prism n'a plus rien à faire (sinon il s'affiche avec son journal).
+                    // Jamais quand le jeu met juste longtemps à s'ouvrir : fermer Prism fermerait aussi le jeu.
+                    if ouvert || plantage.is_some() {
+                        fenetres::surveiller(pid);
+                        fenetres::fermer_prism(pid);
+                    }
+                    if let Some(p) = plantage {
                         discord::EN_JEU.store(false, std::sync::atomic::Ordering::Relaxed);
                         let _ = app3.emit("plantage", p);
                         if let Some(f) = app3.get_webview_window("main") {

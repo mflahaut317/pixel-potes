@@ -40,13 +40,14 @@ mod imp {
         fenetres().iter().any(|f| f.titre.starts_with("Minecraft") && !f.titre.to_lowercase().contains("prism launcher"))
     }
 
-    /// Cache les fenêtres « Please wait… » de Prism. Renvoie vrai si la fenêtre du jeu est apparue.
+    /// Cache toutes les fenêtres de Prism (attente, journal, plantage). Renvoie vrai si la fenêtre du jeu est apparue.
     pub fn surveiller(_pid_prism: u32) -> bool {
         let mut jeu = false;
         for f in fenetres() {
             let t = f.titre.to_lowercase();
-            // Toutes les fenêtres d'attente de Prism, même si un Prism déjà ouvert a repris la main
-            if t.contains("prism launcher") && (t.starts_with("please wait") || t.starts_with("veuillez patienter")) {
+            // Toutes les fenêtres de Prism, même si un Prism déjà ouvert a repris la main : le launcher montre lui-même
+            // la progression et les plantages
+            if t.contains("prism launcher") {
                 unsafe {
                     ShowWindow(f.hwnd, SW_HIDE);
                 }
@@ -58,6 +59,18 @@ mod imp {
         jeu
     }
 }
+
+#[cfg(windows)]
+pub fn fermer_prism(pid: u32) {
+    use std::os::windows::process::CommandExt;
+    let _ = std::process::Command::new("taskkill")
+        .args(["/PID", &pid.to_string(), "/T", "/F"])
+        .creation_flags(0x0800_0000)
+        .status();
+}
+
+#[cfg(not(windows))]
+pub fn fermer_prism(_pid: u32) {}
 
 #[cfg(not(windows))]
 mod imp {

@@ -283,7 +283,33 @@ fn preparer_instance(c: &Chemins, ram_mo: u32, affichage: &Affichage, etape: &mu
     );
     fs::write(c.instance_dir().join("instance.cfg"), cfg).map_err(|e| erreur("Écriture impossible", e))?;
     regler_option(c, "fullscreen", if affichage.mode == "plein_ecran" { "true" } else { "false" })?;
+    sans_fenetre_de_chargement(c);
     Ok(())
+}
+
+/// Coupe la fenêtre de chargement anticipée de NeoForge (config/fml.toml) : FancyMenu plante quand
+/// NeoForge lui passe la main (« this.gui is null » au redimensionnement).
+fn sans_fenetre_de_chargement(c: &Chemins) {
+    let dossier = c.jeu_dir().join("config");
+    let chemin = dossier.join("fml.toml");
+    let contenu = fs::read_to_string(&chemin).unwrap_or_default();
+    let mut trouve = false;
+    let mut lignes: Vec<String> = contenu
+        .lines()
+        .map(|l| {
+            if l.trim_start().starts_with("earlyWindowControl") {
+                trouve = true;
+                "earlyWindowControl = false".to_string()
+            } else {
+                l.to_string()
+            }
+        })
+        .collect();
+    if !trouve {
+        lignes.insert(0, "earlyWindowControl = false".to_string());
+    }
+    let _ = fs::create_dir_all(&dossier);
+    let _ = fs::write(&chemin, lignes.join("\n") + "\n");
 }
 
 /// Change (ou ajoute) une ligne « cle:valeur » dans options.txt du jeu.
