@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Cache-cache : les cachés brillent",
+    "mods": [
+      "Événements 1.12"
+    ],
+    "image": "illustrations/cachecache-blocs.png",
+    "details": [
+      "Quand un chercheur passe à moins de 5 blocs d'un caché, le caché se met à briller (son bloc, en mode Blocs).",
+      "Pendant les 10 dernières secondes, tous les cachés brillent en continu."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Déguisement en bloc plus propre",
     "mods": [
       "Événements 1.12"
