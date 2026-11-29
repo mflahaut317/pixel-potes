@@ -7,7 +7,7 @@
     ],
     "image": "illustrations/cachecache-blocs.png",
     "details": [
-      "Quand un chercheur passe à moins de 5 blocs d'un caché, le caché se met à briller (son bloc, en mode Blocs).",
+      "Pendant la dernière minute, un caché se met à briller quand un chercheur passe à moins de 5 blocs (son bloc, en mode Blocs).",
       "Pendant les 10 dernières secondes, tous les cachés brillent en continu."
     ]
   },
