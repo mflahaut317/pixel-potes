@@ -296,6 +296,7 @@ if __name__ == '__main__':
     evenement('carte-manoir.png', '6 CARTES DE CACHE-CACHE')
     cercle('loup-garou-cercle.png', 'EN CERCLE AUTOUR DU FEU')
     launcher('launcher.png', 'LE LAUNCHER')
+    launcher('launcher-pack.png', 'MISES À JOUR SANS ERREUR')
     launcher('launcher-2.png', 'LAUNCHER 2.0')
     launcher('nouveau-look.png', 'NOUVEAU LOOK')
     launcher('profil.png', 'TON PROFIL')

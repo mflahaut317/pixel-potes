@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Plus d'erreur juste après une mise à jour",
+    "mods": [
+      "Launcher 2.3.5"
+    ],
+    "image": "illustrations/launcher-pack.png",
+    "details": [
+      "Le launcher télécharge maintenant la toute dernière version du pack, à coup sûr.",
+      "Fini le message « index file hash is invalid » quand on relance juste après une mise à jour."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Le Loup-Garou se lance depuis l'écran",
     "mods": [
       "Événements 1.11"
