@@ -22,7 +22,8 @@
       "Arrête-toi une seconde : ton bloc se cale tout seul pile sur la grille, plus de bloc à cheval sur ses voisins.",
       "Changer de bloc marche à tous les coups : clic droit sur n'importe quel bloc, autant de fois que tu veux.",
       "Un bloc calé est solide : les chercheurs ne peuvent plus passer à travers pour démasquer un caché.",
-      "Déguisé, tu peux ouvrir les portes, trappes et portillons. Les blocs de deux cases (porte, lit, grande plante) ne servent plus de déguisement."
+      "Déguisé, tu peux ouvrir les portes, trappes et portillons. Les blocs de deux cases (porte, lit, grande plante) ne servent plus de déguisement.",
+      "Déguisé en coffre, établi, four ou enclume : un chercheur qui clique dessus l'ouvre comme le vrai."
     ]
   },
   {
