@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Launcher : le jeu se lance à tous les coups",
+    "mods": [
+      "Launcher 2.3.1"
+    ],
+    "image": "illustrations/launcher-fiable.png",
+    "details": [
+      "Corrigé : parfois le launcher se fermait pendant le chargement et Minecraft ne s'ouvrait pas.",
+      "Le launcher attend maintenant vraiment que le jeu soit fermé avant de réapparaître."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Launcher : il revient quand tu quittes le jeu",
     "mods": [
       "Launcher 2.3"

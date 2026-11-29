@@ -177,8 +177,10 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                     // Le launcher reste caché pendant la partie, puis regarde si le jeu a planté
                     if ouvert {
                         let debut_partie = std::time::Instant::now();
+                        // Fenêtre du jeu absente 12 s d'affilée = jeu fermé. Pas moins : pendant le chargement, la fenêtre
+                        // de démarrage de NeoForge laisse la place à celle du jeu, et un court trou faisait croire à une fermeture.
                         let mut absent = 0;
-                        while absent < 8 {
+                        while absent < 24 {
                             fenetres::surveiller(pid); // Prism reste caché pendant la partie (et s'il s'ouvre au plantage)
                             absent = if fenetres::jeu_ouvert() { 0 } else { absent + 1 };
                             std::thread::sleep(std::time::Duration::from_millis(500));

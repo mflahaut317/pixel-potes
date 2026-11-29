@@ -91,7 +91,8 @@ mod imp {
 pub fn fermer_prism(pid: u32) {
     use std::os::windows::process::CommandExt;
     let _ = std::process::Command::new("taskkill")
-        .args(["/PID", &pid.to_string(), "/T", "/F"])
+        // Sans /T : on ne ferme que Prism, jamais le jeu (si par erreur il tournait encore, il reste ouvert)
+        .args(["/PID", &pid.to_string(), "/F"])
         .creation_flags(0x0800_0000)
         .status();
 }
