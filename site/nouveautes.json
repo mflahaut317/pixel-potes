@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Le Loup-Garou arrive en soirée !",
+    "mods": [
+      "Événements 1.10"
+    ],
+    "image": "illustrations/loup-garou.png",
+    "details": [
+      "Le serveur devient le maître du jeu : il distribue les rôles et raconte la partie, nuit après nuit.",
+      "Rôles : Loup-Garou, Villageois, Voyante, Sorcière et Chasseur, avec leurs cartes illustrées.",
+      "La nuit, les loups choisissent leur victime pendant que les autres dorment (écran noir) ; le jour, on débat en vocal sur Discord puis on vote.",
+      "Chaque rôle est révélé à la mort, et tout le monde découvre les cartes à la fin de la partie."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "La prochaine soirée sur l'écran d'accueil",
     "mods": [
       "Pixel Potes 1.13",
