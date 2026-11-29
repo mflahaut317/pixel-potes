@@ -1,5 +1,60 @@
 [
   {
+    "date": "2026-11-29",
+    "titre": "Chantier : tout nouveau look",
+    "mods": [
+      "Chantier 2.18",
+      "Pixel Potes 1.7"
+    ],
+    "details": [
+      "Nouvel écran sur fond de plan d'architecte, avec quatre onglets : Plan, Matériaux, Équipe et Schémas.",
+      "Plan : la maquette 3D de ta construction avec les vraies textures. Tu la tournes, tu choisis une couche, et le % suit les blocs vraiment posés.",
+      "Matériaux : les vraies icônes, avec pour chaque bloc ce qui est posé, ce qui est en stock et ce qu'il manque.",
+      "Schémas : la galerie et tes fichiers en cartes 3D. « Utiliser pour mon chantier » charge la liste et fait apparaître l'hologramme.",
+      "Nouveau panneau « Sur le terrain », tutoriel et fiche de partage redessinés. Le chef du chantier peut retirer un membre."
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "titre": "Écran Événement redessiné",
+    "mods": [
+      "Événements 1.7",
+      "Pixel Potes 1.6"
+    ],
+    "details": [
+      "L'écran Événement (F7) a un tout nouveau look : panneau en verre sombre, onglets Accueil, Programme et Jeux.",
+      "Les soirées se préparent à l'avance : jeu, carte et temps sont réglés dans le programme.",
+      "À l'heure prévue, le monde d'événement s'ouvre tout seul à tout le monde (le lancement de la partie reste manuel).",
+      "Les compteurs se tapent aussi au clavier : clique sur le nombre et écris-le."
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "titre": "Cache-cache : déguise-toi en bloc !",
+    "mods": [
+      "Événements 1.5"
+    ],
+    "details": [
+      "Nouveau mode « blocs » : les cachés se déguisent en blocs du décor (Prop Hunt).",
+      "Accroupis-toi une fois pour te figer en bloc, une fois pour rebouger.",
+      "Plusieurs cartes à choisir pour la partie, enregistrées depuis l'écran Jeux.",
+      "Pendant l'événement, la minimap n'affiche plus les autres joueurs."
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "titre": "Launcher : rejoindre l'événement en un clic",
+    "mods": [
+      "Launcher 2.2.9"
+    ],
+    "details": [
+      "Bouton « Rejoindre l'événement » : le jeu se lance et t'emmène directement dans le monde d'événement.",
+      "Une pastille rouge sur Événements quand une soirée est prévue.",
+      "Se connecter, changer de compte Microsoft ou se déconnecter depuis le menu du profil.",
+      "Le launcher reste affiché jusqu'à ce que la fenêtre du jeu apparaisse (pratique sur les PC lents)."
+    ]
+  },
+  {
     "date": "2026-11-28",
     "titre": "Écran de chargement Pixel Potes",
     "mods": [
