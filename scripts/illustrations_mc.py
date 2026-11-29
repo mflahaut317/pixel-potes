@@ -150,6 +150,34 @@ def cercle(nom, etiquette):
     finir(im, nom)
 
 
+def podium(nom, etiquette):
+    """Cache-cache : podium (or, fer, cuivre) sous les feux d'artifice."""
+    import math
+    sc = scene(s=92, ox=W * 0.64, oy=H * 0.52)
+    for x in range(-3, 4):
+        for z in range(-3, 4):
+            sc.bloc(x, -1, z, 'dirt', cote='grass_block_side', haut='grass_block_top')
+            sc.bloc(x, -2, z, 'dirt')
+    sc.bloc(-1, 0, 1, 'iron_block')
+    sc.bloc(0, 0, 0, 'gold_block')
+    sc.bloc(0, 1, 0, 'gold_block')
+    sc.bloc(1, 0, -1, 'copper_block')
+    joueur(sc, -1, 1, 1, skin('steve'))
+    joueur(sc, 0, 2, 0, skin('alex'))
+    joueur(sc, 1, 1, -1, skin('noor'))
+    im = sc.rendre(nuit())
+    d = ImageDraw.Draw(im)
+    for cx, cy, r, c in ((W * 0.42, H * 0.22, 150, OR), (W * 0.83, H * 0.18, 120, VERT), (W * 0.66, H * 0.12, 80, ROSE), (W * 0.93, H * 0.45, 70, BLEU)):
+        for i in range(20):
+            a = 2 * math.pi * i / 20
+            x1, y1 = cx + r * 0.35 * math.cos(a), cy + r * 0.35 * math.sin(a)
+            x2, y2 = cx + r * math.cos(a), cy + r * math.sin(a)
+            d.line([x1, y1, x2, y2], fill=c + (230,), width=8)
+            d.rectangle([x2 - 8, y2 - 8, x2 + 8, y2 + 8], fill=c + (255,))
+    titre(im, etiquette, OR, (40, 28, 0))
+    finir(im, nom)
+
+
 def launcher(nom, etiquette, bouton='JOUER'):
     sc = scene(ox=W * 0.72)
     ile(sc)
@@ -295,6 +323,7 @@ if __name__ == '__main__':
     evenement('cachecache-blocs.png', 'DÉGUISE-TOI EN BLOC')
     evenement('carte-manoir.png', '6 CARTES DE CACHE-CACHE')
     cercle('loup-garou-cercle.png', 'EN CERCLE AUTOUR DU FEU')
+    podium('cachecache-podium.png', 'MANCHES ET PODIUM')
     launcher('launcher.png', 'LE LAUNCHER')
     launcher('launcher-pack.png', 'MISES À JOUR SANS ERREUR')
     launcher('launcher-2.png', 'LAUNCHER 2.0')

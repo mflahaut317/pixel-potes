@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Cache-cache : manches, carte surprise et podium",
+    "mods": [
+      "Événements 1.12"
+    ],
+    "image": "illustrations/cachecache-podium.png",
+    "details": [
+      "Une soirée de cache-cache peut se jouer en plusieurs manches (jusqu'à 10), réglées dans l'onglet Jeux.",
+      "Carte « Au hasard » : une nouvelle carte est tirée à chaque manche.",
+      "Le premier caché trouvé devient le chercheur de la manche suivante.",
+      "Fin de manche : écran de victoire avec feux d'artifice (et de vraies fusées en jeu), points et classement.",
+      "Fin de soirée : podium or, argent, bronze. Points : +3 par manche sans être trouvé, +1 par caché trouvé."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Cache-cache : plus moyen de tricher",
     "mods": [
       "Événements 1.11"
