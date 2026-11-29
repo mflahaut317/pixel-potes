@@ -24,7 +24,8 @@
     "details": [
       "La minimap disparaît vraiment pendant l'événement, même après un changement de carte : plus de joueurs visibles dessus ni de têtes à travers les murs.",
       "Les joueurs n'apparaissent plus non plus sur la barre de repérage (le point de couleur sur la barre d'XP).",
-      "Le chercheur ne peut plus avancer en sautant pendant que les autres se cachent : il est vraiment bloqué sur place."
+      "Le chercheur ne peut plus avancer en sautant pendant que les autres se cachent : il est vraiment bloqué sur place.",
+      "Pendant l'événement, ta position n'est plus partagée avec ton clan (elle revient dès le retour en survie)."
     ]
   },
   {
