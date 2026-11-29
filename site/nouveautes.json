@@ -1,15 +1,29 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Le guide du serveur",
+    "mods": [
+      "Pixel Potes 1.11"
+    ],
+    "image": "illustrations/guide.png",
+    "details": [
+      "Un guide en 7 chapitres : Chantier, événements, caméra, journal, durabilité et tous les petits plus du serveur.",
+      "Il s'ouvre tout seul à ta première connexion, avec les touches à connaître.",
+      "Tu le retrouves quand tu veux : bouton Guide dans l'inventaire ou sur l'écran d'accueil."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Nouvel écran titre",
     "mods": [
-      "Pixel Potes 1.10"
+      "Pixel Potes 1.11"
     ],
     "image": "illustrations/ecran-titre.png",
     "details": [
-      "Un écran d'accueil aux couleurs du serveur : gros bouton JOUER qui t'emmène direct sur Pixel Potes.",
-      "L'état du serveur et le nombre de joueurs connectés s'affichent sous le titre.",
-      "Bouton « Monde solo » pour créer ou ouvrir tes propres mondes, et la dernière nouveauté en haut à droite."
+      "Un écran d'accueil aux couleurs du serveur, avec une barre en bas : JOUER t'emmène direct sur Pixel Potes.",
+      "L'état du serveur et le nombre de joueurs connectés s'affichent dans la barre.",
+      "« Monde solo » pour créer ou ouvrir tes propres mondes, et la dernière nouveauté en haut à droite.",
+      "En quittant le serveur, le jeu ne se ferme plus : tu reviens à l'écran d'accueil."
     ]
   },
   {

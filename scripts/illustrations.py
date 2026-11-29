@@ -278,6 +278,26 @@ def ecran_titre():
     im.save(SORTIE / 'ecran-titre.png')
 
 
+def guide():
+    im, d = nouvelle()
+    perso(d, 530, (91, 209, 107))
+    d = carte_ui(im, (60, 30, 480, 230), fond=(14, 17, 24))
+    cols = [(91, 209, 107), (255, 138, 61), (91, 209, 107), (255, 92, 138), (245, 197, 66), (124, 196, 255), (177, 140, 255)]
+    for k, c in enumerate(cols):
+        y = 50 + k * 24
+        d.ellipse([78, y, 92, y + 14], fill=c)
+        d.rounded_rectangle([100, y + 3, 170, y + 11], 4, fill=(220, 224, 230) if k == 1 else (90, 96, 108))
+    d.line([(190, 40), (190, 220)], fill=(40, 44, 54), width=2)
+    d.rounded_rectangle([206, 46, 316, 156], 10, fill=(126, 178, 232))
+    d.rectangle([206, 130, 316, 156], fill=(96, 170, 66))
+    d.rounded_rectangle([330, 50, 460, 64], 5, fill=(255, 255, 255))
+    for k in range(3):
+        d.rounded_rectangle([330, 80 + k * 22, 450 - k * 20, 90 + k * 22], 4, fill=(120, 130, 145))
+    d.rounded_rectangle([390, 186, 464, 214], 8, fill=(255, 138, 61))
+    etiquette(d, 40, 254, 'GUIDE DU SERVEUR', fond=(91, 209, 107), couleur=(11, 26, 14))
+    im.save(SORTIE / 'guide.png')
+
+
 if __name__ == '__main__':
     chantier_3()
     evenement_ecran()
@@ -287,3 +307,4 @@ if __name__ == '__main__':
     autres_mods()
     interface_custom()
     ecran_titre()
+    guide()
