@@ -3,13 +3,16 @@
     "date": "2026-11-29",
     "titre": "La prochaine soirée sur l'écran d'accueil",
     "mods": [
-      "Pixel Potes 1.13"
+      "Pixel Potes 1.13",
+      "Événements 1.9"
     ],
     "image": "illustrations/soiree-titre.png",
     "details": [
       "L'écran d'accueil du jeu affiche la prochaine soirée événement : date, heure et jeu.",
       "Quand elle commence, un bouton « Rejoindre l'événement » t'y emmène directement.",
-      "L'état du serveur s'affiche correctement aussi quand on joue depuis la maison."
+      "L'état du serveur s'affiche correctement aussi quand on joue depuis la maison.",
+      "Les organisateurs peuvent maintenant modifier une soirée déjà programmée (bouton Modifier dans l'écran Événement).",
+      "Le niveau d'expérience s'affiche dans la police du serveur."
     ]
   },
   {
