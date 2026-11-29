@@ -10,6 +10,11 @@ on:
     workflows: [Launcher]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      publier:
+        description: "Titre d'une nouveauté à (re)publier sur Discord (vide = rien)"
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -49,7 +54,7 @@ jobs:
   discord:
     # Après la mise en ligne (les images doivent être accessibles), seulement pour un envoi sur main
     needs: deploy
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publier != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,4 +63,5 @@ jobs:
       - name: Nouveautés publiées sur Discord
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          PUBLIER: ${{ inputs.publier }}
         run: python3 scripts/discord_nouveautes.py "${{ github.event.before }}"

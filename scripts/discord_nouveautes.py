@@ -13,15 +13,22 @@ if not webhook:
     sys.exit(0)
 
 actuelles = json.load(open('site/nouveautes.json', encoding='utf-8'))
-avant = sys.argv[1] if len(sys.argv) > 1 else ''
-try:
-    anciennes = json.loads(subprocess.check_output(['git', 'show', f'{avant}:site/nouveautes.json']))
-except Exception:
-    print('Ancienne liste introuvable : on ne publie rien (évite de tout republier).')
-    sys.exit(0)
-
-deja = {n['titre'] for n in anciennes}
-nouvelles = [n for n in actuelles if n['titre'] not in deja]
+forcee = os.environ.get('PUBLIER', '').strip()
+if forcee:
+    # Lancement à la main : une note précise, choisie par son titre
+    nouvelles = [n for n in actuelles if n['titre'] == forcee]
+    if not nouvelles:
+        print('Aucune nouveauté ne porte ce titre :', forcee)
+        sys.exit(1)
+else:
+    avant = sys.argv[1] if len(sys.argv) > 1 else ''
+    try:
+        anciennes = json.loads(subprocess.check_output(['git', 'show', f'{avant}:site/nouveautes.json']))
+    except Exception:
+        print('Ancienne liste introuvable : on ne publie rien (évite de tout republier).')
+        sys.exit(0)
+    deja = {n['titre'] for n in anciennes}
+    nouvelles = [n for n in actuelles if n['titre'] not in deja]
 for n in reversed(nouvelles):  # dans l'ordre chronologique
     embed = {
         'title': n['titre'],
