@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Le Loup-Garou se lance depuis l'écran",
+    "mods": [
+      "Événements 1.11"
+    ],
+    "image": "illustrations/loup-garou-jeux.png",
+    "details": [
+      "Dans l'onglet Jeux, choisis entre Cache-cache et Loup-Garou.",
+      "Côté Loup-Garou : la carte (seulement celles du Loup-Garou), la durée du débat, et les rôles qui seront distribués selon le nombre de joueurs.",
+      "Un bouton pour lancer la partie, un autre pour l'arrêter. Plus besoin de commande.",
+      "Une nouvelle carte enregistrée depuis cet onglet est directement rattachée au Loup-Garou."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Loup-Garou : tout le monde en cercle",
     "mods": [
       "Événements 1.10"

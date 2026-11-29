@@ -235,6 +235,24 @@ def c_evenement(im, d, x, y):
         d.text((x + 124, yy + 34), t, font=police(44), fill=(255, 255, 255))
 
 
+def c_lg_jeux(im, d, x, y):
+    """Onglet Jeux : choix Cache-cache / Loup-Garou et rôles distribués."""
+    rouge = (232, 77, 77)
+    d.rounded_rectangle([x, y, x + 640, y + 70], 16, fill=(10, 12, 18))
+    d.text((x + 40, y + 14), 'Cache-cache', font=police(34), fill=(138, 143, 156))
+    d.rounded_rectangle([x + 324, y + 6, x + 634, y + 64], 13, fill=rouge)
+    d.text((x + 378, y + 14), 'Loup-Garou', font=police(34), fill=(255, 255, 255))
+    d.rounded_rectangle([x, y + 100, x + 800, y + 410], 20, fill=(48, 22, 28), outline=rouge, width=3)
+    d.text((x + 30, y + 120), 'Rôles distribués', font=police(34), fill=(255, 255, 255))
+    roles = ['loup', 'voyante', 'sorciere', 'chasseur', 'villageois']
+    base = Path('/home/claude/chantier/evenements/src/main/resources/assets/evenements/textures/gui/lg')
+    for k, r in enumerate(roles):
+        c = Image.open(base / f'role_{r}.png').convert('RGBA').resize((120, 164), Image.LANCZOS)
+        im.alpha_composite(c, (x + 30 + k * 152, y + 190))
+    d.rounded_rectangle([x, y + 440, x + 600, y + 520], 18, fill=rouge)
+    d.text((x + 170, y + 458), 'Lancer la partie', font=police(36), fill=(255, 255, 255))
+
+
 def c_guide(im, d, x, y):
     cols = [VERT, ORANGE, ORANGE, VERT, ROSE, OR, BLEU, (177, 140, 255)]
     for k, c in enumerate(cols):
@@ -290,5 +308,6 @@ if __name__ == '__main__':
     ecran_jeu('durabilite.png', "L'USURE À L'ÉCRAN", c_durabilite, BLEU, (6, 26, 42))
     ecran_jeu('nouveau-look-mods.png', 'NOUVEAU LOOK', c_journal, OR, (40, 28, 0))
     ecran_jeu('evenement-ecran.png', 'ÉCRAN ÉVÉNEMENT', c_evenement)
+    ecran_jeu('loup-garou-jeux.png', 'LE LOUP-GAROU EN UN CLIC', c_lg_jeux, (232, 77, 77), (46, 8, 8))
     ecran_jeu('guide.png', 'LE GUIDE DU SERVEUR', c_guide)
     ecran_jeu('interface-custom.png', 'NOUVELLE INTERFACE', c_interface)
