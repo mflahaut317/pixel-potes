@@ -213,9 +213,28 @@ def manoir():
     im.save(SORTIE / 'carte-manoir.png')
 
 
+def autres_mods():
+    im, d = nouvelle()
+    arbre(d, 20)
+    perso(d, 520, (255, 92, 138))
+    # Journal (or) et caméra (rose) en fenêtres du kit
+    d = carte_ui(im, (110, 40, 300, 220), fond=(22, 25, 34))
+    d.rounded_rectangle([126, 56, 146, 76], 6, fill=(245, 197, 66))
+    for k in range(4):
+        y = 92 + k * 28
+        d.rounded_rectangle([126, y, 284, y + 20], 6, fill=(60, 52, 30) if k == 0 else (36, 40, 50),
+                            outline=(245, 197, 66) if k == 0 else None, width=2)
+    d = carte_ui(im, (320, 70, 480, 220), fond=(22, 25, 34))
+    d.rounded_rectangle([336, 86, 464, 170], 8, fill=(201, 154, 130), outline=(255, 92, 138), width=3)
+    d.ellipse([340, 92, 352, 104], fill=(255, 64, 96))
+    d.rounded_rectangle([336, 182, 464, 204], 8, fill=(255, 92, 138))
+    im.save(SORTIE / 'nouveau-look-mods.png')
+
+
 if __name__ == '__main__':
     chantier_3()
     evenement_ecran()
     cachecache_blocs()
     launcher_rejoindre()
     manoir()
+    autres_mods()

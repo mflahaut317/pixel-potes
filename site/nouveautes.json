@@ -1,6 +1,22 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Nouveau look : Journal, Caméra et Durabilité",
+    "mods": [
+      "Souvenirs 1.1",
+      "Visage 1.3",
+      "Durabilité 1.1"
+    ],
+    "image": "illustrations/nouveau-look-mods.png",
+    "details": [
+      "Le journal du serveur a le nouveau style : souvenirs par jour à gauche, le souvenir avec sa capture à droite, catégories en onglets.",
+      "Choisir une capture se fait maintenant avec de vrais aperçus des images.",
+      "L'écran « Ma caméra » (touche N) : aperçu en direct et réglages en cartes.",
+      "L'usure des outils s'affiche dans de petites étiquettes avec une jauge, et l'alerte en bandeau en haut de l'écran."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "6 nouvelles cartes de cache-cache",
     "mods": [
       "Événements 1.9"
