@@ -209,7 +209,7 @@ def manoir():
     d.rounded_rectangle([505, 30, 555, 70], 8, fill=(255, 255, 255))
     d.polygon([(523, 70), (537, 70), (530, 80)], fill=(255, 255, 255))
     d.text((521, 33), '?', font=police(30), fill=(232, 77, 77))
-    etiquette(d, 40, 30, 'NOUVELLE CARTE', fond=(245, 197, 66), couleur=(40, 28, 0))
+    etiquette(d, 40, 30, '6 NOUVELLES CARTES', fond=(245, 197, 66), couleur=(40, 28, 0))
     im.save(SORTIE / 'carte-manoir.png')
 
 
