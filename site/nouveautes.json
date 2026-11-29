@@ -4,13 +4,15 @@
     "titre": "Le Discord Pixel Potes est ouvert",
     "mods": [
       "Pixel Potes 1.12",
-      "Launcher 2.3"
+      "Launcher 2.3",
+      "Événements 1.9"
     ],
     "image": "illustrations/discord.png",
     "details": [
       "Le serveur a son Discord : annonces, nouveautés, soirées événements et vocal.",
       "Rejoins-le depuis le launcher, le site ou le bouton Discord de l'écran d'accueil du jeu.",
-      "Les nouveautés comme celle-ci seront aussi publiées automatiquement dans #nouveautés."
+      "Les nouveautés comme celle-ci seront aussi publiées automatiquement dans #nouveautés.",
+      "Les soirées sont annoncées dans #événements dès qu'elles sont programmées, puis 15 minutes avant et au moment où elles commencent."
     ]
   },
   {
