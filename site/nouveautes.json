@@ -3,14 +3,20 @@
     "date": "2026-11-29",
     "titre": "Minecraft aux couleurs de Pixel Potes",
     "mods": [
-      "Pixel Potes 1.8"
+      "Pixel Potes 1.9",
+      "Chantier 2.18",
+      "Souvenirs 1.1",
+      "Événements 1.9",
+      "Visage 1.3"
     ],
     "image": "illustrations/interface-custom.png",
     "details": [
       "Barre d'objets, expérience, cœurs et armure redessinés en haute définition, style verre sombre ; la nourriture garde sa cuisse classique, en plus net.",
       "Inventaire, coffres, fours, établi, livre de recettes : panneaux sombres et cases arrondies, textes clairs.",
       "Boutons, curseurs, champs de texte, infobulles et fonds de menus au nouveau style.",
-      "Les boutons Chantier, Journal et Événement de l'inventaire ont le même look que le reste."
+      "Les boutons Chantier, Journal et Événement de l'inventaire ont le même look que le reste.",
+      "La case poubelle de l'inventaire a aussi le nouveau look.",
+      "Une croix en haut à droite ferme les fenêtres Chantier, Journal, Événement et Caméra."
     ]
   },
   {
