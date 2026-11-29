@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "date": "2026-11-29T21:00+01:00",
+    "titre": "Hide and Seek",
+    "jeu": "Cache-cache",
+    "jeu_id": "cachecache",
+    "reglages": "mode=blocs;s=30;carte=neon_city;m=5",
+    "auto": true,
+    "duree_h": 3
+  }
+]
