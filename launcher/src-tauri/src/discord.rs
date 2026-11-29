@@ -70,7 +70,7 @@ fn session() -> std::io::Result<()> {
                 "null".to_string()
             } else {
                 format!(
-                    r#"{{"details":"Dans le launcher","state":"Prêt à rejoindre la survie","timestamps":{{"start":{debut}}},"assets":{{"large_image":"logo","large_text":"Pixel Potes"}},"buttons":[{{"label":"Rejoindre la survie","url":"{SITE}"}}]}}"#
+                    r#"{{"details":"Dans le launcher","state":"Prêt à rejoindre la survie","timestamps":{{"start":{debut}}},"assets":{{"large_image":"logo","large_text":"Pixel Potes"}},"buttons":[{{"label":"Rejoindre la survie","url":"{SITE}"}},{{"label":"Discord Pixel Potes","url":"https://discord.gg/fHPfyE9eMa"}}]}}"#
                 )
             };
             let commande = format!(

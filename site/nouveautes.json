@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Le Discord Pixel Potes est ouvert",
+    "mods": [
+      "Pixel Potes 1.12",
+      "Launcher 2.3"
+    ],
+    "image": "illustrations/discord.png",
+    "details": [
+      "Le serveur a son Discord : annonces, nouveautés, soirées événements et vocal.",
+      "Rejoins-le depuis le launcher, le site ou le bouton Discord de l'écran d'accueil du jeu.",
+      "Les nouveautés comme celle-ci seront aussi publiées automatiquement dans #nouveautés."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Interface : les dernières finitions",
     "mods": [
       "Pixel Potes 1.12"

@@ -45,3 +45,17 @@ jobs:
 
       - id: deploiement
         uses: actions/deploy-pages@v4
+
+  discord:
+    # Après la mise en ligne (les images doivent être accessibles), seulement pour un envoi sur main
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Nouveautés publiées sur Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python3 scripts/discord_nouveautes.py "${{ github.event.before }}"
