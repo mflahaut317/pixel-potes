@@ -8,6 +8,30 @@ use std::process::Command;
 pub const INSTANCE: &str = "survie";
 const NOM_INSTANCE: &str = "Pixel Potes";
 const PACK: &str = "https://raw.githubusercontent.com/mflahaut317/survie-pack/main/pack.toml";
+/// Liste des branches du dépôt du pack (protocole git) : jamais en cache, pas de limite d'API.
+const PACK_REFS: &str = "https://github.com/mflahaut317/survie-pack.git/info/refs?service=git-upload-pack";
+
+/// Adresse du pack à son dernier commit exact : l'adresse « main » peut rester en cache
+/// jusqu'à 5 minutes chez GitHub (pack.toml et index.toml désaccordés juste après une mise à jour).
+fn pack_url() -> String {
+    let sha = ureq::get(PACK_REFS)
+        .set("User-Agent", AGENT)
+        .timeout(std::time::Duration::from_secs(8))
+        .call()
+        .ok()
+        .and_then(|r| r.into_string().ok())
+        .and_then(|t| {
+            t.lines()
+                .find(|l| l.trim_end().ends_with(" refs/heads/main"))
+                .and_then(|l| l.split_whitespace().next())
+                .map(|m| m.chars().rev().take(40).collect::<String>().chars().rev().collect::<String>())
+        })
+        .filter(|sha| sha.len() == 40 && sha.chars().all(|c| c.is_ascii_hexdigit()));
+    match sha {
+        Some(sha) => format!("https://raw.githubusercontent.com/mflahaut317/survie-pack/{sha}/pack.toml"),
+        None => PACK.to_string(),
+    }
+}
 const BOOTSTRAP: &str =
     "https://github.com/packwiz/packwiz-installer-bootstrap/releases/latest/download/packwiz-installer-bootstrap.jar";
 const JAVA: &str =
@@ -209,7 +233,7 @@ fn installer_prism(c: &Chemins, etape: &mut dyn FnMut(&str, f32)) -> Result<(), 
 
 /// Versions demandées par le pack (minecraft, neoforge), lues dans pack.toml.
 fn versions_du_pack() -> Result<(String, String), String> {
-    let pack = texte(PACK)?;
+    let pack = texte(&pack_url())?;
     let mut minecraft = String::new();
     let mut neoforge = String::new();
     for ligne in pack.lines() {
@@ -453,10 +477,11 @@ fn synchroniser_mods(c: &Chemins, etape: &mut dyn FnMut(&str, f32)) -> Result<()
     use std::process::Stdio;
     etape("Mise à jour des mods…", 0.0);
     let java = c.java_dir().join("bin").join("java.exe");
+    let pack = pack_url();
     let mut commande = Command::new(&java);
     commande
         .current_dir(c.jeu_dir())
-        .args(["-jar", "packwiz-installer-bootstrap.jar", "-g", "-s", "client", PACK])
+        .args(["-jar", "packwiz-installer-bootstrap.jar", "-g", "-s", "client", pack.as_str()])
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     #[cfg(windows)]
