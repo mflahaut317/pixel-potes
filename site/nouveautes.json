@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Nouvel écran titre",
+    "mods": [
+      "Pixel Potes 1.10"
+    ],
+    "image": "illustrations/ecran-titre.png",
+    "details": [
+      "Un écran d'accueil aux couleurs du serveur : gros bouton JOUER qui t'emmène direct sur Pixel Potes.",
+      "L'état du serveur et le nombre de joueurs connectés s'affichent sous le titre.",
+      "Bouton « Monde solo » pour créer ou ouvrir tes propres mondes, et la dernière nouveauté en haut à droite."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Minecraft aux couleurs de Pixel Potes",
     "mods": [
       "Pixel Potes 1.9",

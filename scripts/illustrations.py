@@ -258,6 +258,26 @@ def interface_custom():
     im.save(SORTIE / 'interface-custom.png')
 
 
+def ecran_titre():
+    im, d = nouvelle()
+    # barre d'icônes à gauche
+    d.rectangle([0, 0, 70, 320], fill=(10, 12, 17))
+    for k, on in enumerate((True, False, False)):
+        y = 30 + k * 56
+        d.rounded_rectangle([14, y, 56, y + 42], 10, fill=(30, 70, 40) if on else (30, 33, 40),
+                            outline=(91, 209, 107) if on else None, width=3)
+    d.text((100, 150), 'Pixel Potes', font=police(46), fill=(255, 255, 255))
+    d.ellipse([102, 214, 112, 224], fill=(91, 209, 107))
+    d.rounded_rectangle([100, 240, 300, 288], 12, fill=(91, 209, 107))
+    d.text((170, 252), 'JOUER', font=police(22), fill=(11, 26, 14))
+    d.rounded_rectangle([312, 240, 440, 288], 12, fill=(40, 44, 54), outline=(80, 86, 98), width=2)
+    d = carte_ui(im, (440, 24, 620, 110), fond=(17, 20, 28))
+    d.rounded_rectangle([456, 40, 540, 50], 4, fill=(91, 209, 107))
+    d.rounded_rectangle([456, 60, 600, 72], 4, fill=(220, 224, 230))
+    d.rounded_rectangle([456, 82, 580, 92], 4, fill=(110, 116, 128))
+    im.save(SORTIE / 'ecran-titre.png')
+
+
 if __name__ == '__main__':
     chantier_3()
     evenement_ecran()
@@ -266,3 +286,4 @@ if __name__ == '__main__':
     manoir()
     autres_mods()
     interface_custom()
+    ecran_titre()
