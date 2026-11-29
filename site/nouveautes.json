@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Interface : les dernières finitions",
+    "mods": [
+      "Pixel Potes 1.12"
+    ],
+    "image": "illustrations/finitions.png",
+    "details": [
+      "Les onglets et la barre de défilement du mode créatif ont le nouveau style.",
+      "Les quantités sur les objets passent dans la police du serveur, et la barre d'usure est plus fine."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Launcher : le jeu se lance à tous les coups",
     "mods": [
       "Launcher 2.3.1"
