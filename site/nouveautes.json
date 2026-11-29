@@ -3,13 +3,14 @@
     "date": "2026-11-29",
     "titre": "6 nouvelles cartes de cache-cache",
     "mods": [
-      "Événements 1.8"
+      "Événements 1.9"
     ],
     "image": "illustrations/carte-manoir.png",
     "details": [
-      "Six vraies maps de cache-cache : Nether, End, Ciel, Terre géante, Neon City et Quartier.",
-      "Chaque carte a maintenant son propre monde : plus besoin de tout construire dans le même.",
-      "L'organisateur la choisit dans l'écran Événement (F7), onglet Jeux, carte Carte."
+      "Six vraies maps de cache-cache : Nether, End, Ciel, Terre géante, Neon City et Quartier, avec leurs passages secrets.",
+      "Choix de la carte, du chercheur et du mode dans une liste déroulante (écran Événement, onglet Jeux).",
+      "Déguisé en bloc, tu fais vraiment la taille d'un bloc : un coup n'importe où sur le bloc te trouve.",
+      "Chaque carte a son propre monde, et la liste du Chantier ne s'affiche plus pendant les événements."
     ]
   },
   {
