@@ -309,3 +309,6 @@ input[type=number] { width: 84px; }
 .compte-autre img { width: 22px; height: 22px; border-radius: 5px; image-rendering: pixelated; }
 .compte-autre small { color: var(--doux); font-weight: 600; margin-left: auto; }
 .lien.rouge { color: #ff7a7a; }
+
+/* Engrenage des paramètres : même style plein et arrondi que les icônes de la barre latérale */
+.engrenage { width: 20px; height: 20px; }
