@@ -121,6 +121,35 @@ def evenement(nom, etiquette, bloc=True):
     finir(im, nom)
 
 
+def cercle(nom, etiquette):
+    """Loup-Garou : les joueurs assis en cercle autour du feu, la nuit."""
+    import math
+    sc = scene(s=84, ox=W * 0.64, oy=H * 0.46)
+    for x in range(-4, 5):
+        for z in range(-4, 5):
+            sc.bloc(x, -1, z, 'dirt', cote='grass_block_side', haut='grass_block_top')
+            sc.bloc(x, -2, z, 'dirt')
+    for x in range(-1, 2):
+        for z in range(-1, 2):
+            if (x, z) != (0, 0):
+                sc.bloc(x, -1, z, 'cobblestone')
+    sc.cube(0, 0, 0, tex('campfire_log_lit'), tex('campfire_log_lit'), taille=(1, 0.45, 1))
+    sc.cube(0.2, 0.45, 0.2, tex('campfire_fire'), tex('campfire_fire'), taille=(0.6, 0.5, 0.6), opacite=0.9)
+    peaux = ['steve', 'alex', 'zuri', 'kai', 'noor', 'sunny', 'efe', 'ari']
+    n = 8
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        joueur(sc, 2.9 * math.cos(a) + 0.2, 0, 2.9 * math.sin(a) + 0.2, skin(peaux[i % len(peaux)]))
+    im = sc.rendre(nuit())
+    im.alpha_composite(Image.new('RGBA', im.size, (20, 24, 70, 70)))
+    lueur = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    cx, cy = int(W * 0.64), int(H * 0.47)
+    ImageDraw.Draw(lueur).ellipse([cx - 260, cy - 170, cx + 260, cy + 170], fill=(255, 150, 60, 70))
+    im.alpha_composite(lueur.filter(ImageFilter.GaussianBlur(70)))
+    titre(im, etiquette, ORANGE, (46, 18, 0))
+    finir(im, nom)
+
+
 def launcher(nom, etiquette, bouton='JOUER'):
     sc = scene(ox=W * 0.72)
     ile(sc)
@@ -247,6 +276,7 @@ if __name__ == '__main__':
     evenement('evenements.png', 'SOIRÉES ÉVÉNEMENTS', bloc=False)
     evenement('cachecache-blocs.png', 'DÉGUISE-TOI EN BLOC')
     evenement('carte-manoir.png', '6 CARTES DE CACHE-CACHE')
+    cercle('loup-garou-cercle.png', 'EN CERCLE AUTOUR DU FEU')
     launcher('launcher.png', 'LE LAUNCHER')
     launcher('launcher-2.png', 'LAUNCHER 2.0')
     launcher('nouveau-look.png', 'NOUVEAU LOOK')

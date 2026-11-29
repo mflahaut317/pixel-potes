@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Loup-Garou : tout le monde en cercle",
+    "mods": [
+      "Événements 1.10"
+    ],
+    "image": "illustrations/loup-garou-cercle.png",
+    "details": [
+      "Au lancement d'une partie, chaque joueur est placé automatiquement en cercle autour du point de départ de la carte, tourné vers le centre.",
+      "Chaque carte appartient à son jeu : quand tu prépares une soirée, la liste « Carte » ne montre que celles du jeu choisi (Cache-cache ou Loup-Garou).",
+      "On peut maintenant programmer une soirée Loup-Garou depuis l'écran des événements."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Le Loup-Garou arrive en soirée !",
     "mods": [
       "Événements 1.10"
