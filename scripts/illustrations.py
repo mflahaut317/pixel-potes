@@ -1,0 +1,197 @@
+"""Illustrations pixel art des nouveautés (640 × 320, une case = 20 px). Lancer : python3 scripts/illustrations.py"""
+import random
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+SORTIE = Path(__file__).resolve().parent.parent / 'site' / 'illustrations'
+POLICE = '/home/claude/chantier/pixelpotes/src/main/resources/assets/pixelpotes/font/montserrat_gras.ttf'
+W, H, C = 640, 320, 20
+
+
+def police(t):
+    try:
+        return ImageFont.truetype(POLICE, t)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def nouvelle(nuit=False):
+    im = Image.new('RGB', (W, H), (16, 20, 44) if nuit else (126, 178, 232))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(4)
+    if nuit:
+        for _ in range(60):
+            x, y = rnd.randrange(W), rnd.randrange(220)
+            d.rectangle([x, y, x + 2, y + 2], fill=(235, 235, 255))
+    else:
+        d.rectangle([60, 30, 110, 80], fill=(255, 230, 120))
+        for x, y, l in [(180, 40, 80), (420, 25, 100), (560, 70, 60)]:
+            d.rectangle([x, y, x + l, y + 20], fill=(250, 250, 255))
+            d.rectangle([x + 20, y - 10, x + l - 20, y], fill=(250, 250, 255))
+    sol(d, nuit)
+    return im, d
+
+
+def sol(d, nuit=False):
+    rnd = random.Random(7)
+    f = 0.55 if nuit else 1
+    def c(r, g, b):
+        return tuple(int(v * f) for v in (r, g, b))
+    for x in range(0, W, C):
+        d.rectangle([x, 240, x + C - 1, 251], fill=c(*rnd.choice([(96, 170, 66), (106, 180, 72), (88, 160, 60)])))
+        for y in (252, 270):
+            d.rectangle([x, y, x + C - 1, y + 17], fill=c(*rnd.choice([(134, 96, 67), (121, 85, 58), (145, 105, 74)])))
+        d.rectangle([x, 288, x + C - 1, 320], fill=c(*rnd.choice([(125, 125, 125), (112, 112, 112), (135, 135, 135)])))
+
+
+def perso(d, x, tshirt, sol_y=240, nuit=False):
+    f = 0.75 if nuit else 1
+    def c(*v):
+        return tuple(int(a * f) for a in v)
+    y = sol_y - 160
+    d.rectangle([x, y, x + 79, y + 39], fill=c(226, 174, 128))           # tête
+    d.rectangle([x, y, x + 79, y + 9], fill=c(90, 60, 40))               # cheveux
+    d.rectangle([x + 20, y + 20, x + 29, y + 26], fill=(255, 255, 255))
+    d.rectangle([x + 50, y + 20, x + 59, y + 26], fill=(255, 255, 255))
+    d.rectangle([x + 25, y + 20, x + 29, y + 26], fill=(60, 60, 140))
+    d.rectangle([x + 50, y + 20, x + 54, y + 26], fill=(60, 60, 140))
+    d.rectangle([x + 35, y + 30, x + 44, y + 33], fill=c(150, 90, 70))
+    d.rectangle([x, y + 40, x + 79, y + 99], fill=c(*tshirt))             # corps
+    d.rectangle([x - 0, y + 90, x + 9, y + 99], fill=c(226, 174, 128))
+    d.rectangle([x + 70, y + 90, x + 79, y + 99], fill=c(226, 174, 128))
+    d.rectangle([x + 20, y + 100, x + 59, y + 159], fill=c(46, 56, 110))  # jambes
+    d.rectangle([x + 20, y + 150, x + 59, y + 159], fill=c(70, 70, 80))
+
+
+def arbre(d, x, nuit=False):
+    f = 0.5 if nuit else 1
+    def c(*v):
+        return tuple(int(a * f) for a in v)
+    d.rectangle([x + 30, 150, x + 49, 239], fill=c(110, 78, 46))
+    for (a, b, l, h, col) in [(0, 100, 80, 60, (64, 140, 52)), (20, 80, 40, 20, (72, 152, 58)), (10, 120, 20, 20, (52, 120, 44))]:
+        d.rectangle([x + a, b, x + a + l - 1, b + h - 1], fill=c(*col))
+
+
+def bloc(d, x, y, col, taille=C, fantome=False):
+    if fantome:
+        d.rectangle([x, y, x + taille - 1, y + taille - 1], outline=(200, 230, 255), width=2)
+        return
+    r, g, b = col
+    d.rectangle([x, y, x + taille - 1, y + taille - 1], fill=col)
+    d.rectangle([x, y, x + taille - 1, y + 3], fill=(min(255, r + 30), min(255, g + 30), min(255, b + 30)))
+    d.rectangle([x, y + taille - 4, x + taille - 1, y + taille - 1], fill=(int(r * 0.75), int(g * 0.75), int(b * 0.75)))
+
+
+def carte_ui(im, box, fond=(10, 22, 38), alpha=235, rayon=18):
+    calque = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dc = ImageDraw.Draw(calque)
+    x0, y0, x1, y1 = box
+    dc.rounded_rectangle([x0 + 6, y0 + 8, x1 + 6, y1 + 8], rayon, fill=(0, 0, 0, 110))
+    dc.rounded_rectangle(box, rayon, fill=fond + (alpha,), outline=(255, 255, 255, 40), width=2)
+    im.paste(Image.alpha_composite(im.convert('RGBA'), calque).convert('RGB'))
+    return ImageDraw.Draw(im)
+
+
+def etiquette(d, x, y, texte, fond=(255, 138, 61), couleur=(42, 20, 4)):
+    f = police(18)
+    l = d.textlength(texte, font=f)
+    d.rectangle([x, y, x + l + 20, y + 30], fill=fond)
+    d.text((x + 10, y + 5), texte, font=f, fill=couleur)
+
+
+# ---------------------------------------------------------------- illustrations
+
+def chantier_3():
+    im, d = nouvelle()
+    arbre(d, 540)
+    # Maison à moitié construite : briques posées, le reste en fantôme
+    for i in range(7):
+        for j in range(5):
+            x, y = 300 + i * C, 220 - j * C
+            pose = j < 2 or (j == 2 and i < 3)
+            bloc(d, x, y, (150, 150, 150) if (i in (0, 6) or j == 0) else (128, 92, 58), fantome=not pose)
+    for i in range(1, 6):
+        bloc(d, 300 + i * C, 120, (0, 0, 0), fantome=True)
+    perso(d, 470, (255, 138, 61))
+    # Plan d'architecte
+    d = carte_ui(im, (30, 40, 260, 230), fond=(18, 58, 99), alpha=245)
+    for k in range(40, 260, 20):
+        d.line([k, 44, k, 226], fill=(52, 92, 130))
+    for k in range(60, 230, 20):
+        d.line([34, k, 256, k], fill=(52, 92, 130))
+    for i in range(4):
+        for j in range(3):
+            x, y = 90 + i * 28 - j * 0, 170 - j * 28
+            bloc(d, x, y, (150, 150, 150), taille=26, fantome=j == 2)
+    d.text((48, 54), '62 %', font=police(26), fill=(255, 138, 61))
+    d.rectangle([48, 92, 240, 98], fill=(40, 70, 100))
+    d.rectangle([48, 92, 168, 98], fill=(255, 138, 61))
+    im.save(SORTIE / 'chantier-3.png')
+
+
+def evenement_ecran():
+    im, d = nouvelle(nuit=True)
+    arbre(d, 20, nuit=True)
+    arbre(d, 540, nuit=True)
+    perso(d, 420, (91, 209, 107), nuit=True)
+    d = carte_ui(im, (140, 36, 400, 226), fond=(22, 25, 34))
+    d.rounded_rectangle([156, 52, 176, 72], 6, fill=(91, 209, 107))
+    d.rounded_rectangle([258, 54, 318, 70], 7, fill=(91, 209, 107))
+    d.rounded_rectangle([324, 54, 384, 70], 7, fill=(50, 55, 66))
+    for k in range(5):
+        for j in range(4):
+            x, y = 158 + k * 30, 96 + j * 26
+            choisi = (k, j) == (3, 1)
+            d.rounded_rectangle([x, y, x + 24, y + 20], 5, fill=(91, 209, 107) if choisi else (40, 44, 56))
+    d.rounded_rectangle([318, 96, 386, 120], 7, fill=(40, 44, 56))
+    d.rounded_rectangle([318, 128, 386, 152], 7, fill=(40, 44, 56))
+    d.rounded_rectangle([318, 186, 386, 210], 9, fill=(91, 209, 107))
+    etiquette(d, 460, 30, '21:00', fond=(91, 209, 107), couleur=(11, 26, 14))
+    im.save(SORTIE / 'evenement-ecran.png')
+
+
+def cachecache_blocs():
+    im, d = nouvelle()
+    arbre(d, 20)
+    arbre(d, 560)
+    # Un caché déguisé en botte de foin, un autre en établi
+    bloc(d, 170, 160, (214, 178, 60), taille=80)
+    for k in range(4):
+        d.rectangle([170, 176 + k * 18, 249, 178 + k * 18], fill=(180, 140, 40))
+    d.rectangle([190, 186, 199, 195], fill=(30, 30, 30))
+    d.rectangle([220, 186, 229, 195], fill=(30, 30, 30))
+    bloc(d, 290, 160, (150, 100, 60), taille=80)
+    d.rectangle([290, 160, 369, 175], fill=(120, 80, 46))
+    for k in range(3):
+        d.rectangle([300 + k * 24, 184, 312 + k * 24, 196], fill=(200, 170, 120))
+    perso(d, 430, (232, 77, 77))
+    d.rounded_rectangle([450, 30, 500, 70], 8, fill=(255, 255, 255))
+    d.polygon([(468, 70), (482, 70), (475, 80)], fill=(255, 255, 255))
+    d.text((465, 33), '?', font=police(30), fill=(232, 77, 77))
+    etiquette(d, 60, 30, 'BLOCS', fond=(245, 197, 66), couleur=(40, 28, 0))
+    im.save(SORTIE / 'cachecache-blocs.png')
+
+
+def launcher_rejoindre():
+    im, d = nouvelle()
+    arbre(d, 20)
+    perso(d, 500, (88, 140, 230))
+    d = carte_ui(im, (130, 40, 470, 236), fond=(16, 19, 26))
+    f = police(16)
+    d.rounded_rectangle([150, 58, 174, 82], 6, fill=(91, 209, 107))
+    d.ellipse([166, 52, 180, 66], fill=(232, 60, 60))              # pastille rouge
+    d.rounded_rectangle([196, 64, 330, 76], 6, fill=(230, 232, 236))
+    d.rounded_rectangle([196, 100, 450, 156], 12, fill=(30, 36, 32), outline=(91, 209, 107), width=2)
+    d.text((212, 110), 'Soirée cache-cache', font=f, fill=(255, 255, 255))
+    d.text((212, 132), 'ce soir à 21h00', font=police(13), fill=(150, 160, 150))
+    d.rounded_rectangle([196, 176, 450, 216], 12, fill=(91, 209, 107))
+    l = d.textlength("Rejoindre l'événement", font=f)
+    d.text((323 - l / 2, 186), "Rejoindre l'événement", font=f, fill=(11, 26, 14))
+    im.save(SORTIE / 'launcher-rejoindre.png')
+
+
+if __name__ == '__main__':
+    chantier_3()
+    evenement_ecran()
+    cachecache_blocs()
+    launcher_rejoindre()

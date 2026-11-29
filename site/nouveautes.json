@@ -12,7 +12,8 @@
       "Matériaux : les vraies icônes, avec pour chaque bloc ce qui est posé, ce qui est en stock et ce qu'il manque.",
       "Schémas : la galerie et tes fichiers en cartes 3D. « Utiliser pour mon chantier » charge la liste et fait apparaître l'hologramme.",
       "La liste à gauche de l'écran a le nouveau look, avec les vraies icônes. Les schémas de la galerie affichent maintenant leur hologramme."
-    ]
+    ],
+    "image": "illustrations/chantier-3.png"
   },
   {
     "date": "2026-11-28",
@@ -26,7 +27,8 @@
       "Les soirées se préparent à l'avance : jeu, carte et temps sont réglés dans le programme.",
       "À l'heure prévue, le monde d'événement s'ouvre tout seul à tout le monde (le lancement de la partie reste manuel).",
       "Les compteurs se tapent aussi au clavier : clique sur le nombre et écris-le."
-    ]
+    ],
+    "image": "illustrations/evenement-ecran.png"
   },
   {
     "date": "2026-11-28",
@@ -39,7 +41,8 @@
       "Accroupis-toi une fois pour te figer en bloc, une fois pour rebouger.",
       "Plusieurs cartes à choisir pour la partie, enregistrées depuis l'écran Jeux.",
       "Pendant l'événement, la minimap n'affiche plus les autres joueurs."
-    ]
+    ],
+    "image": "illustrations/cachecache-blocs.png"
   },
   {
     "date": "2026-11-28",
@@ -52,7 +55,8 @@
       "Une pastille rouge sur Événements quand une soirée est prévue.",
       "Se connecter, changer de compte Microsoft ou se déconnecter depuis le menu du profil.",
       "Le launcher reste affiché jusqu'à ce que la fenêtre du jeu apparaisse (pratique sur les PC lents)."
-    ]
+    ],
+    "image": "illustrations/launcher-rejoindre.png"
   },
   {
     "date": "2026-11-28",
