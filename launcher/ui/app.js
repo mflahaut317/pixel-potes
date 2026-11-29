@@ -581,6 +581,14 @@ listen('bloque', () => {
     + '(connexion au compte, Java…). Si rien ne s\'affiche, essaie ⚙ → Réparer.');
   boutonJouer(true, 'Jouer');
 });
+// Jeu quitté : le launcher réapparaît, prêt à relancer
+listen('jeu_ferme', () => {
+  jeuEnOuverture = false;
+  $('progression').hidden = true;
+  message('');
+  boutonJouer(true, 'Jouer');
+  majProfil();
+});
 listen('plantage', (ev) => {
   $('progression').hidden = true;
   montrerPlantage(ev.payload);

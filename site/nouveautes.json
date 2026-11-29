@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Launcher : il revient quand tu quittes le jeu",
+    "mods": [
+      "Launcher 2.3"
+    ],
+    "image": "illustrations/launcher-retour.png",
+    "details": [
+      "Quand tu fermes Minecraft, le launcher réapparaît tout seul, prêt à relancer.",
+      "Plus besoin de le rouvrir pour voir les nouveautés ou rejoindre un événement."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Le guide du serveur",
     "mods": [
       "Pixel Potes 1.11"

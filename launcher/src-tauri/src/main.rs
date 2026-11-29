@@ -121,7 +121,7 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
             Ok(installation::Issue::Lance(pid)) => {
                 // En jeu : le statut Discord du launcher s'efface, le mod Pixel Potes prend le relais
                 discord::EN_JEU.store(true, std::sync::atomic::Ordering::Relaxed);
-                // Le launcher se cache, masque les fenêtres d'attente de Prism, puis se ferme quand le jeu est ouvert
+                // Le launcher se cache, masque les fenêtres d'attente de Prism, puis réapparaît quand le jeu est fermé
                 let app3 = app2.clone();
                 // La surveillance démarre tout de suite (les fenêtres de Prism apparaissent vite)
                 let racine_jeu = chemins_racine.clone();
@@ -202,7 +202,14 @@ async fn jouer(app: tauri::AppHandle, ram_mo: u32, affichage: installation::Affi
                         }
                         return;
                     }
-                    app3.exit(0);
+                    // Jeu quitté normalement : le launcher réapparaît (prêt à relancer)
+                    discord::EN_JEU.store(false, std::sync::atomic::Ordering::Relaxed);
+                    let _ = app3.emit("jeu_ferme", "");
+                    if let Some(f) = app3.get_webview_window("main") {
+                        let _ = f.unminimize();
+                        let _ = f.show();
+                        let _ = f.set_focus();
+                    }
                 });
                 Ok("lance".to_string())
             }
