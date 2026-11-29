@@ -39,8 +39,7 @@ for e in actuels:
     except (KeyError, ValueError):
         continue
     lignes = [f"📅 <t:{quand}:F> (<t:{quand}:R>)", f"🎮 {e.get('jeu', 'Événement')}"]
-    if e.get('duree_h'):
-        lignes.append(f"⏱️ Environ {e['duree_h']} h")
+    # (pas de durée : le programme met toujours 3 h par défaut, ce n'est pas une vraie information)
     lignes.append("Rejoins depuis le launcher : bouton « Rejoindre l'événement » quand ça commence.")
     embed = {'title': e.get('titre', 'Soirée événement'), 'description': '\n'.join(lignes),
              'color': COULEURS.get(e.get('jeu_id', ''), 0x5BD16B), 'url': SITE}
