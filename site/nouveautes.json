@@ -7,7 +7,7 @@
     ],
     "image": "illustrations/cachecache-blocs.png",
     "details": [
-      "La minimap disparaît vraiment pendant l'événement : plus de joueurs visibles dessus ni de têtes à travers les murs.",
+      "La minimap disparaît vraiment pendant l'événement, même après un changement de carte : plus de joueurs visibles dessus ni de têtes à travers les murs.",
       "Les joueurs n'apparaissent plus non plus sur la barre de repérage (le point de couleur sur la barre d'XP)."
     ]
   },
