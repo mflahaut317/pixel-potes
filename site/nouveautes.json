@@ -8,7 +8,8 @@
     "image": "illustrations/cachecache-blocs.png",
     "details": [
       "Arrête-toi une seconde : ton bloc se cale tout seul pile sur la grille, plus de bloc à cheval sur ses voisins.",
-      "Changer de bloc marche à tous les coups : clic droit sur n'importe quel bloc, autant de fois que tu veux."
+      "Changer de bloc marche à tous les coups : clic droit sur n'importe quel bloc, autant de fois que tu veux.",
+      "Un bloc calé est solide : les chercheurs ne peuvent plus passer à travers pour démasquer un caché."
     ]
   },
   {
