@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Déguisement en bloc plus propre",
+    "mods": [
+      "Événements 1.12"
+    ],
+    "image": "illustrations/cachecache-blocs.png",
+    "details": [
+      "Arrête-toi une seconde : ton bloc se cale tout seul pile sur la grille, plus de bloc à cheval sur ses voisins.",
+      "Changer de bloc marche à tous les coups : clic droit sur n'importe quel bloc, autant de fois que tu veux."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Cache-cache : manches, carte surprise et podium",
     "mods": [
       "Événements 1.12"
