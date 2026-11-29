@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "La prochaine soirée sur l'écran d'accueil",
+    "mods": [
+      "Pixel Potes 1.13"
+    ],
+    "image": "illustrations/soiree-titre.png",
+    "details": [
+      "L'écran d'accueil du jeu affiche la prochaine soirée événement : date, heure et jeu.",
+      "Quand elle commence, un bouton « Rejoindre l'événement » t'y emmène directement.",
+      "L'état du serveur s'affiche correctement aussi quand on joue depuis la maison."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Le Discord Pixel Potes est ouvert",
     "mods": [
       "Pixel Potes 1.12",
