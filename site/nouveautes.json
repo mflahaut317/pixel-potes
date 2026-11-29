@@ -13,7 +13,8 @@
       "Schémas : la galerie et tes fichiers en cartes 3D. « Utiliser pour mon chantier » charge la liste et fait apparaître l'hologramme.",
       "La liste à gauche de l'écran a le nouveau look, avec les vraies icônes. Les schémas de la galerie affichent maintenant leur hologramme.",
       "Herbe, terre labourée, chemin, podzol et mycélium comptent comme de la terre : une seule ligne, et de la terre posée à leur place compte comme bien posée.",
-      "La liste à gauche de l'écran et l'onglet Matériaux montrent d'abord les matières premières à récolter (escaliers → planches → bûches), moins ton stock et ce qui est déjà posé."
+      "La liste à gauche de l'écran et l'onglet Matériaux montrent d'abord les matières premières à récolter (escaliers → planches → bûches), moins ton stock et ce qui est déjà posé.",
+      "Taille et nombre de lignes de la liste à gauche de l'écran réglables, en bas de l'onglet Matériaux."
     ],
     "image": "illustrations/chantier-3.png"
   },
