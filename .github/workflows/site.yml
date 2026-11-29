@@ -65,3 +65,8 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           PUBLIER: ${{ inputs.publier }}
         run: python3 scripts/discord_nouveautes.py "${{ github.event.before }}"
+      - name: Soirées annoncées sur Discord
+        if: github.event_name == 'push'
+        env:
+          DISCORD_WEBHOOK_EVENEMENTS: ${{ secrets.DISCORD_WEBHOOK_EVENEMENTS }}
+        run: python3 scripts/discord_evenements.py "${{ github.event.before }}"
