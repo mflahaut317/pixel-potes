@@ -1,6 +1,6 @@
 [package]
 name = "pixel-potes"
-version = "2.3.2"
+version = "2.3.3"
 description = "Launcher Pixel Potes (survie entre potes)"
 edition = "2021"
 
@@ -17,7 +17,7 @@ sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 fastnbt = "2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading"] }
 
 [profile.release]
 opt-level = "s"

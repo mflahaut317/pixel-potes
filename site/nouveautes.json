@@ -48,13 +48,14 @@
     "date": "2026-11-29",
     "titre": "Launcher : le jeu se lance à tous les coups",
     "mods": [
-      "Launcher 2.3.1"
+      "Launcher 2.3"
     ],
     "image": "illustrations/launcher-fiable.png",
     "details": [
       "Corrigé : parfois le launcher se fermait pendant le chargement et Minecraft ne s'ouvrait pas.",
       "Le launcher attend maintenant vraiment que le jeu soit fermé avant de réapparaître.",
-      "La barre « Customization / Tools / Help » en haut de l'écran a disparu (mod FancyMenu retiré, plus utile)."
+      "La barre « Customization / Tools / Help » en haut de l'écran a disparu (mod FancyMenu retiré, plus utile).",
+      "Le launcher réapparaît dès que le jeu est vraiment fermé, sans attendre."
     ]
   },
   {

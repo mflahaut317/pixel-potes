@@ -62,6 +62,29 @@ mod imp {
         }
     }
 
+    /// Processus (java) qui possède la fenêtre du jeu, s'il est visible.
+    pub fn pid_jeu() -> Option<u32> {
+        fenetres().iter()
+            .find(|f| f.titre.starts_with("Minecraft") && !f.titre.to_lowercase().contains("prism launcher"))
+            .map(|f| f._pid)
+    }
+
+    /// Le processus tourne-t-il encore ?
+    pub fn processus_vivant(pid: u32) -> bool {
+        use windows_sys::Win32::Foundation::CloseHandle;
+        use windows_sys::Win32::System::Threading::{GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+        unsafe {
+            let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if h.is_null() {
+                return false;
+            }
+            let mut code = 0u32;
+            let ok = GetExitCodeProcess(h, &mut code);
+            CloseHandle(h);
+            ok != 0 && code == 259 // STILL_ACTIVE
+        }
+    }
+
     /// La fenêtre du jeu est-elle ouverte ?
     pub fn jeu_ouvert() -> bool {
         fenetres().iter().any(|f| f.titre.starts_with("Minecraft") && !f.titre.to_lowercase().contains("prism launcher"))
@@ -105,10 +128,16 @@ mod imp {
     pub fn jeu_ouvert() -> bool {
         false
     }
+    pub fn pid_jeu() -> Option<u32> {
+        None
+    }
+    pub fn processus_vivant(_pid: u32) -> bool {
+        false
+    }
     pub fn surveiller(_pid_prism: u32) -> bool {
         true
     }
     pub fn montrer_prism(_pid_prism: u32) {}
 }
 
-pub use imp::{jeu_ouvert, montrer_prism, surveiller};
+pub use imp::{jeu_ouvert, montrer_prism, pid_jeu, processus_vivant, surveiller};
