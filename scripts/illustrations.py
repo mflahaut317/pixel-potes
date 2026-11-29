@@ -190,8 +190,32 @@ def launcher_rejoindre():
     im.save(SORTIE / 'launcher-rejoindre.png')
 
 
+def manoir():
+    im, d = nouvelle()
+    arbre(d, 20)
+    arbre(d, 560)
+    # Le manoir : murs en planches, colombages, toit d'ardoise, fenêtres éclairées
+    for x in range(180, 460, C):
+        for y in range(120, 240, C):
+            bloc(d, x, y, (156, 112, 64))
+    for x in (180, 300, 440):
+        d.rectangle([x, 120, x + 19, 239], fill=(110, 110, 110))
+    for i in range(8):
+        d.rectangle([160 + i * 20, 120 - i * 10, 480 - i * 20, 129 - i * 10], fill=(96, 98, 110))
+    for x in (210, 250, 340, 390):
+        d.rectangle([x, 150, x + 19, 169], fill=(255, 214, 120))
+    d.rectangle([300, 190, 339, 239], fill=(80, 54, 30))
+    perso(d, 490, (91, 209, 107))
+    d.rounded_rectangle([505, 30, 555, 70], 8, fill=(255, 255, 255))
+    d.polygon([(523, 70), (537, 70), (530, 80)], fill=(255, 255, 255))
+    d.text((521, 33), '?', font=police(30), fill=(232, 77, 77))
+    etiquette(d, 40, 30, 'NOUVELLE CARTE', fond=(245, 197, 66), couleur=(40, 28, 0))
+    im.save(SORTIE / 'carte-manoir.png')
+
+
 if __name__ == '__main__':
     chantier_3()
     evenement_ecran()
     cachecache_blocs()
     launcher_rejoindre()
+    manoir()

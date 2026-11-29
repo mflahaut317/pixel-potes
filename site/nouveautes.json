@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Nouvelle carte de cache-cache : le Manoir",
+    "mods": [
+      "Événements 1.8"
+    ],
+    "image": "illustrations/carte-manoir.png",
+    "details": [
+      "Une vraie map de cache-cache : un grand manoir sur plusieurs étages, plein de recoins.",
+      "Chaque carte a maintenant son propre monde : plus besoin de tout construire dans le même.",
+      "L'organisateur la choisit dans l'écran Événement (F7), onglet Jeux, carte « manoir »."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Chantier : tout nouveau look",
     "mods": [
       "Chantier 2.18",
