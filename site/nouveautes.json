@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Minecraft aux couleurs de Pixel Potes",
+    "mods": [
+      "Pixel Potes 1.8"
+    ],
+    "image": "illustrations/interface-custom.png",
+    "details": [
+      "Barre d'objets, expérience, cœurs et armure redessinés en haute définition, style verre sombre ; la nourriture garde sa cuisse classique, en plus net.",
+      "Inventaire, coffres, fours, établi, livre de recettes : panneaux sombres et cases arrondies, textes clairs.",
+      "Boutons, curseurs, champs de texte, infobulles et fonds de menus au nouveau style.",
+      "Les boutons Chantier, Journal et Événement de l'inventaire ont le même look que le reste."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Nouveau look : Journal, Caméra et Durabilité",
     "mods": [
       "Souvenirs 1.1",

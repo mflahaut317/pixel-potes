@@ -231,6 +231,33 @@ def autres_mods():
     im.save(SORTIE / 'nouveau-look-mods.png')
 
 
+def interface_custom():
+    im, d = nouvelle()
+    arbre(d, 20)
+    perso(d, 540, (91, 209, 107))
+    # Inventaire en verre sombre
+    d = carte_ui(im, (110, 30, 460, 190), fond=(17, 20, 28))
+    for r in range(3):
+        for c in range(9):
+            x, y = 126 + c * 36, 70 + r * 36
+            d.rounded_rectangle([x, y, x + 30, y + 30], 7, fill=(36, 40, 50))
+    d.text((126, 40), 'Inventaire', font=police(20), fill=(221, 226, 232))
+    # Barre d'objets avec la case choisie en vert, coeurs et cuisses
+    d = carte_ui(im, (150, 208, 420, 246), fond=(14, 17, 24))
+    for c in range(8):
+        x = 158 + c * 32
+        d.rounded_rectangle([x, 214, x + 26, 240], 6, fill=(36, 40, 50),
+                            outline=(91, 209, 107) if c == 2 else None, width=3)
+    for k in range(5):
+        x = 160 + k * 18
+        d.ellipse([x, 196, x + 8, 204], fill=(232, 77, 77)); d.ellipse([x + 6, 196, x + 14, 204], fill=(232, 77, 77))
+        d.polygon([(x, 201), (x + 14, 201), (x + 7, 208)], fill=(232, 77, 77))
+        d.ellipse([300 + k * 18, 195, 311 + k * 18, 205], fill=(184, 132, 88))
+        d.line([(309 + k * 18, 203), (314 + k * 18, 208)], fill=(240, 232, 205), width=3)
+    etiquette(d, 40, 30, 'NOUVELLE INTERFACE', fond=(91, 209, 107), couleur=(11, 26, 14))
+    im.save(SORTIE / 'interface-custom.png')
+
+
 if __name__ == '__main__':
     chantier_3()
     evenement_ecran()
@@ -238,3 +265,4 @@ if __name__ == '__main__':
     launcher_rejoindre()
     manoir()
     autres_mods()
+    interface_custom()
