@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-11-29",
+    "titre": "Loup-Garou : partie d'essai à deux",
+    "mods": [
+      "Événements 1.11"
+    ],
+    "image": "illustrations/loup-garou-cercle.png",
+    "details": [
+      "Les organisateurs peuvent tester le Loup-Garou dès 2 joueurs (/lg test).",
+      "En test, personne ne meurt vraiment : on voit passer toutes les étapes (nuit, voyante, débat, vote) jusqu'à /lg stop."
+    ]
+  },
+  {
+    "date": "2026-11-29",
     "titre": "Plus d'erreur juste après une mise à jour",
     "mods": [
       "Launcher 2.3.5"
