@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-11-30",
+    "titre": "Déguisement en bloc : un vrai bloc",
+    "mods": [
+      "Événements 1.13"
+    ],
+    "image": "illustrations/cachecache-blocs.png",
+    "details": [
+      "Quand tu restes immobile (ou accroupi) sur un bloc plein, un vrai bloc prend ta place : impossible de le distinguer du décor.",
+      "Tu vois autour de toi en spectateur ; dès que tu bouges, le bloc disparaît et tu repars déguisé.",
+      "Un chercheur qui frappe le bloc te trouve toujours. Pendant la dernière minute, tu redeviens un bloc qui peut briller."
+    ]
+  },
+  {
     "date": "2026-11-29",
     "titre": "Cache-cache : les cachés brillent",
     "mods": [
