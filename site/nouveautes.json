@@ -9,7 +9,8 @@
     "details": [
       "Quand tu restes immobile (ou accroupi) sur un bloc plein, un vrai bloc prend ta place : impossible de le distinguer du décor.",
       "Tu vois autour de toi en spectateur ; dès que tu bouges, le bloc disparaît et tu repars déguisé.",
-      "Un chercheur qui frappe le bloc te trouve toujours. Pendant la dernière minute, tu redeviens un bloc qui peut briller."
+      "Un chercheur qui frappe le bloc te trouve toujours. Pendant la dernière minute, tu redeviens un bloc qui peut briller.",
+      "La vue F5 marche aussi quand tu es dans ton vrai bloc."
     ]
   },
   {
