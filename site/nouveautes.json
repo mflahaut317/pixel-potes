@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-05",
+    "titre": "Cache-cache : chaque coup compte",
+    "mods": [
+      "Événements 1.14"
+    ],
+    "image": "illustrations/cachecache-blocs.png",
+    "details": [
+      "Chercheur : chaque coup dans le vide ou sur un bloc qui n'est pas un caché te coûte 1 cœur.",
+      "À ton dernier cœur, un coup raté t'étourdit 3 secondes (aveugle et bloqué).",
+      "Trouver un caché te rend 3 cœurs. Tout le monde récupère sa vie à la fin de la manche."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "titre": "Cache-cache : la cloche",
     "mods": [
       "Événements 1.13"
