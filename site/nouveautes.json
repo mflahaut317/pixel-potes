@@ -7,7 +7,7 @@
     ],
     "image": "illustrations/cachecache-blocs.png",
     "details": [
-      "Chaque caché reçoit une cloche : clic droit (en visant le vide) pour faire du bruit, toutes les 5 secondes au plus.",
+      "Chaque caché peut faire du bruit avec la touche R, même transformé en bloc (ou clic droit avec sa cloche), toutes les 5 secondes au plus.",
       "Pendant la recherche, chaque caché fait aussi un petit bruit tout seul toutes les 30 secondes (poule, chat, villageois…)."
     ]
   },
