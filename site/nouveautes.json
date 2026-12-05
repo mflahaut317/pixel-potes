@@ -8,7 +8,8 @@
     "image": "illustrations/cachecache-blocs.png",
     "details": [
       "Chaque caché peut faire du bruit avec la touche R, même transformé en bloc (ou clic droit avec sa cloche), toutes les 5 secondes au plus.",
-      "Pendant la recherche, chaque caché fait aussi un petit bruit tout seul toutes les 30 secondes (poule, chat, villageois…)."
+      "Pendant la recherche, chaque caché fait aussi un petit bruit tout seul toutes les 30 secondes (poule, chat, villageois…).",
+      "Les 30 dernières secondes, les cachés font plus de bruit, plus fort et toutes les 5 secondes (plus de brillance)."
     ]
   },
   {
@@ -21,20 +22,7 @@
     "details": [
       "Quand tu restes immobile (ou accroupi) sur un bloc plein, un vrai bloc prend ta place : impossible de le distinguer du décor.",
       "Tu vois autour de toi en spectateur ; dès que tu bouges, le bloc disparaît et tu repars déguisé.",
-      "Un chercheur qui frappe le bloc te trouve toujours. Pendant la dernière minute, tu redeviens un bloc qui peut briller.",
       "La vue F5 marche aussi quand tu es dans ton vrai bloc."
-    ]
-  },
-  {
-    "date": "2026-11-29",
-    "titre": "Cache-cache : les cachés brillent",
-    "mods": [
-      "Événements 1.12"
-    ],
-    "image": "illustrations/cachecache-blocs.png",
-    "details": [
-      "Pendant la dernière minute, un caché se met à briller quand un chercheur passe à moins de 5 blocs (son bloc, en mode Blocs).",
-      "Pendant les 10 dernières secondes, tous les cachés brillent en continu."
     ]
   },
   {
