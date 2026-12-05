@@ -1,5 +1,17 @@
 [
   {
+    "date": "2026-12-05",
+    "titre": "Cache-cache : la cloche",
+    "mods": [
+      "Événements 1.13"
+    ],
+    "image": "illustrations/cachecache-blocs.png",
+    "details": [
+      "Chaque caché reçoit une cloche : clic droit (en visant le vide) pour faire du bruit, toutes les 5 secondes au plus.",
+      "Pendant la recherche, chaque caché fait aussi un petit bruit tout seul toutes les 30 secondes (poule, chat, villageois…)."
+    ]
+  },
+  {
     "date": "2026-11-30",
     "titre": "Déguisement en bloc : un vrai bloc",
     "mods": [
